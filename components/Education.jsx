@@ -21,8 +21,8 @@ export default function Education() {
       title: "Secondary School Certificate (SSC)",
       group: "Science",
       board: "Dhaka",
-      gpa: "2.94",
       institution: "Secondary Education Board, Dhaka",
+      status: "Passed",
       icon: HiOutlineBookOpen,
       color: "purple",
       accent: "bg-purple-500"

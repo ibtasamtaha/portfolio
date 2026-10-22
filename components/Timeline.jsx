@@ -65,50 +65,18 @@ export default function Timeline() {
       desc: "Expanded beyond frontend development into backend systems, APIs, authentication and databases, moving toward complete full-stack application development."
     },
     {
-      year: "2026",
-      bgYear: "2026",
-      title: "Full Stack Development",
-      phase: "FULL STACK",
+      year: "2026 — Present",
+      bgYear: "2026+",
+      title: "Enterprise & AI-Powered Engineering",
+      phase: "ENTERPRISE",
       status: "CURRENT",
       statusType: "current",
-      chips: ["TypeScript", "Full Stack", "DineSpot", "Backend", "Database"],
-      desc: "Currently focused on building complete full-stack applications across frontend, backend and database layers. Projects like DineSpot represent this stage of my journey, combining TypeScript, modern frontend development, backend APIs, authentication and real application logic."
-    },
-    {
-      year: "2027",
-      bgYear: "2027",
-      title: "Enterprise Software Engineering",
-      phase: "SOFTWARE",
-      status: "PLANNED",
-      statusType: "planned",
-      chips: ["TypeScript", "PostgreSQL", "Python", "FastAPI"],
-      desc: "Architecting highly scalable backends, microservices, and SaaS platforms using TypeScript, PostgreSQL, Prisma ORM, Python, and FastAPI.",
-      roadmap: [
-        { category: "TypeScript & Node.js Backend", items: ["TypeScript", "Node.js", "Express / NestJS", "REST & gRPC APIs", "Microservices"] },
-        { category: "Python & FastAPI Backend", items: ["Python", "FastAPI", "Async Architecture", "API Design", "Pydantic Schemas"] },
-        { category: "Databases & ORM", items: ["PostgreSQL", "Prisma ORM", "Database Indexing", "Transactions", "Schema Migration"] },
-        { category: "SaaS Architecture & System Design", items: ["Scalable System Architecture", "Multi-tenancy", "Redis Caching", "Docker & Kubernetes", "CI/CD"] }
-      ]
-    },
-    {
-      year: "Future",
-      bgYear: "FUTURE",
-      title: "Applied AI & LLM Integration",
-      phase: "AI",
-      status: "NEXT CHAPTER",
-      statusType: "future",
-      chips: ["LangChain", "VectorDB", "Agentic AI", "RAG"],
-      desc: "Integrating Large Language Models (LLMs) into production web applications using LangChain, RAG systems, and Vector Databases to build smart, AI-powered software.",
-      roadmap: [
-        { category: "LLM Frameworks & APIs", items: ["LangChain", "OpenAI APIs", "Anthropic Claude", "Prompt Engineering"] },
-        { category: "Retrieval-Augmented Generation", items: ["RAG Architecture", "Document Chunking", "Semantic Search", "Hybrid Search"] },
-        { category: "Vector Databases", items: ["Pinecone", "ChromaDB", "pgvector", "Embeddings"] },
-        { category: "Agentic AI & Engineering", items: ["Agentic Workflows", "Function Calling", "AI Fine-tuning", "Production AI Deployment"] }
-      ]
+      chips: ["TypeScript", "PostgreSQL", "LangChain", "NestJS", "Microservices"],
+      desc: "Transitioning into enterprise architecture and AI agent integration through rigorous self-study. Focused on building highly scalable backends, microservices, and multi-tenant SaaS platforms using TypeScript, PostgreSQL, and LangChain."
     }
   ], []);
 
-  const phases = ["FOUNDATION", "FRONTEND", "FULL STACK", "SOFTWARE", "AI"];
+  const phases = ["FOUNDATION", "FRONTEND", "FULL STACK", "ENTERPRISE"];
 
   const containerRef = useRef(null);
   const { scrollYProgress } = useScroll({
@@ -124,11 +92,11 @@ export default function Timeline() {
 
   const indicatorY = useTransform(scrollYProgress, [0, 1], ["0%", "100%"]);
 
-  // Dynamic Phase Tracker based on scroll progress
+  // Phase tracker — 4 phases now that timeline is consolidated
   const activePhaseIndex = useTransform(
     scrollYProgress,
-    [0, 0.25, 0.5, 0.75, 1],
-    [0, 1, 2, 3, 4]
+    [0, 0.33, 0.66, 1],
+    [0, 1, 2, 3]
   );
 
   const [currentPhase, setCurrentPhase] = useState("FULL STACK");

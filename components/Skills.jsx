@@ -3,7 +3,7 @@
 import { motion } from "framer-motion";
 import { 
   SiNextdotjs, SiReact, SiJavascript, SiTypescript, SiHtml5, SiCss, SiTailwindcss,
-  SiNodedotjs, SiExpress, SiNestjs, SiPython, SiFastapi,
+  SiNodedotjs, SiExpress, SiNestjs,
   SiMongodb, SiPostgresql, SiPrisma,
   SiDocker, SiNginx, SiVercel, SiNetlify, SiGit, SiGithub,
   SiFramer, SiGreensock, SiFigma, SiDaisyui
@@ -32,8 +32,6 @@ const skillCategories = [
     title: "Backend Development",
     description: "BUILDING SECURE AND SCALABLE APIS",
     skills: [
-      { name: "Python", icon: SiPython, color: "#3776AB" },
-      { name: "FastAPI", icon: SiFastapi, color: "#009688" },
       { name: "Node.js", icon: SiNodedotjs, color: "#339933" },
       { name: "Express.js", icon: SiExpress, color: "#E2E8F0" },
       { name: "NestJS", icon: SiNestjs, color: "#E0234E" },
@@ -60,7 +58,7 @@ const skillCategories = [
       { name: "VectorDB", icon: VscServer, color: "#A855F7" },
       { name: "OpenAI API", icon: HiOutlineCpuChip, color: "#10A37F" },
       { name: "RAG", icon: HiOutlineSparkles, color: "#06B6D4" },
-      { name: "LangGraph", icon: HiOutlineCpuChip, color: "#818CF8" },
+      { name: "LangGraph", icon: HiOutlineCpuChip, color: "#818CF8", mastering: true },
       { name: "Agentic AI", icon: HiOutlineSparkles, color: "#EC4899" },
       { name: "Embeddings", icon: VscServer, color: "#38BDF8" }
     ]
@@ -69,11 +67,11 @@ const skillCategories = [
     title: "DevOps & Cloud",
     description: "DEPLOYING MODERN WEB APPLICATIONS",
     skills: [
-      { name: "Docker", icon: SiDocker, color: "#2496ED" },
+      { name: "Docker", icon: SiDocker, color: "#2496ED", mastering: true },
       { name: "Containerization", icon: SiDocker, color: "#38BDF8" },
       { name: "CI/CD Pipelines", icon: VscServer, color: "#A855F7" },
-      { name: "Nginx", icon: SiNginx, color: "#009639" },
-      { name: "AWS", icon: FaAws, color: "#FF9900" },
+      { name: "Nginx", icon: SiNginx, color: "#009639", mastering: true },
+      { name: "AWS", icon: FaAws, color: "#FF9900", mastering: true },
       { name: "Vercel", icon: SiVercel, color: "#FFFFFF" },
       { name: "Netlify", icon: SiNetlify, color: "#00C7B7" },
       { name: "Git", icon: SiGit, color: "#F05032" },
@@ -165,7 +163,11 @@ export default function Skills() {
                     key={skill.name}
                     variants={{ hidden: { opacity: 0, y: 10 }, visible: { opacity: 1, y: 0, transition: { duration: 0.4 } } }}
                     whileHover={{ y: -2 }}
-                    className={`flex flex-col items-center justify-center text-center px-3 py-4 min-h-[92px] rounded-2xl border border-white/10 bg-white/[0.03] transition-all duration-300 hover:border-white/20 hover:bg-white/[0.05] hover:shadow-[0_0_15px_-5px_rgba(0,255,255,0.15)] group ${
+                    className={`flex flex-col items-center justify-center text-center px-3 py-4 min-h-[92px] rounded-2xl border transition-all duration-300 group relative ${
+                      skill.mastering
+                        ? "border-amber-500/30 bg-amber-950/10 hover:border-amber-400/50 hover:bg-amber-950/20"
+                        : "border-white/10 bg-white/[0.03] hover:border-white/20 hover:bg-white/[0.05] hover:shadow-[0_0_15px_-5px_rgba(0,255,255,0.15)]"
+                    } ${
                       category.skills.length % 2 !== 0 && skillIdx === category.skills.length - 1
                         ? "col-span-2 w-[calc(50%-0.375rem)] mx-auto"
                         : ""
@@ -178,6 +180,11 @@ export default function Skills() {
                     <span className="text-[11px] sm:text-xs font-bold uppercase tracking-tight text-gray-500 group-hover:text-white transition-colors">
                       {skill.name}
                     </span>
+                    {skill.mastering && (
+                      <span className="mt-1.5 px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-amber-500/10 text-amber-400 border border-amber-500/20 leading-none">
+                        Mastering
+                      </span>
+                    )}
                   </motion.div>
                 ))}
               </motion.div>

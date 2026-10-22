@@ -140,6 +140,29 @@ export default function Projects() {
       live: "https://artiva-ai.vercel.app/",
       image: "/projects/artiva.png"
     }
+
+    // ============================================================
+    // FUTURE PROJECT PLACEHOLDER — DO NOT DELETE
+    // ============================================================
+    // {
+    //   id: "ai-saas-flagship",
+    //   title: "Flagship Multi-Tenant AI SaaS",
+    //   badge: "Enterprise AI Platform",
+    //   description: "A production-grade, multi-tenant SaaS platform powered by AI agents. Built on a NestJS microservices architecture with PostgreSQL, LangChain-driven RAG pipelines, and a Next.js frontend — designed to serve enterprise teams at scale.",
+    //   tech: ["NestJS", "PostgreSQL", "LangChain", "Next.js", "Multi-tenant"],
+    //   github: "https://github.com/Tahaimage8/",
+    //   live: "",
+    //   image: "/projects/ai-saas-flagship.png",
+    //   caseStudy: {
+    //     role: "Founding Engineer — Full Stack & AI Integration",
+    //     overview: "Enterprise multi-tenant AI platform with RAG, vector search, and agent orchestration.",
+    //     frontend: ["Next.js App Router", "TypeScript", "Tailwind CSS", "Framer Motion"],
+    //     backend: ["NestJS Microservices", "PostgreSQL + Prisma", "LangChain + pgvector", "JWT + RBAC Auth"],
+    //     features: ["Multi-tenant workspace isolation", "AI chat with RAG", "Document ingestion pipeline", "Usage-based billing"],
+    //     highlight: "A flagship demonstration of enterprise-grade AI SaaS architecture with tenant isolation, LLM integration, and production-ready microservices."
+    //   }
+    // }
+    // ============================================================
   ], []);
 
   return (
@@ -277,13 +300,15 @@ export default function Projects() {
 
                   <div className="flex items-center justify-between pt-6 border-t border-white/5 mt-auto">
                     {project.caseStudy ? (
-                      <button
-                        onClick={() => setSelectedProject(project)}
+                      <a
+                        href={`${project.github}#readme`}
+                        target="_blank"
+                        rel="noopener noreferrer"
                         className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-cyan-400 hover:text-white transition-colors"
                       >
                         <HiOutlineSparkles size={16} />
                         <span>Case Study</span>
-                      </button>
+                      </a>
                     ) : (
                       <div className="flex items-center gap-2 text-gray-500 uppercase tracking-[0.2em] text-[9px] font-bold">
                         <HiOutlineCode size={16} className="text-cyan-500" />
