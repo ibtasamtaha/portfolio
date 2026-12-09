@@ -41,23 +41,23 @@ export default function Services() {
     {
       icon: HiOutlineServer,
       title: "Enterprise Backend Systems",
-      desc: "Architecting scalable REST APIs, microservices, and high-concurrency backend infrastructure using TypeScript (Node.js/Next.js), Python (FastAPI), PostgreSQL, and Prisma ORM.",
+      desc: "Architecting scalable REST APIs, multi-tenant SaaS backends, and high-concurrency infrastructure using TypeScript (Node.js/Express/NestJS), PostgreSQL, Drizzle ORM, and Redis.",
       points: [
-        "TypeScript & Python APIs",
-        "PostgreSQL & Prisma ORM",
-        "Microservices & Auth"
+        "TypeScript & NestJS APIs",
+        "PostgreSQL & Drizzle ORM",
+        "Multi-Tenant & RBAC Auth"
       ],
       details: [
         "TypeScript (Node.js/Express/NestJS) API development",
-        "Python (FastAPI) high-performance backends",
+        "Multi-tenant SaaS architecture with workspace isolation",
         "PostgreSQL relational database design & schema migrations",
-        "Prisma ORM & query optimization",
+        "Drizzle ORM & query optimization",
         "MongoDB document modeling & driver integration",
-        "Authentication & Role-Based Access Control (RBAC)",
-        "RESTful API architecture & gRPC services",
-        "Redis caching & pub/sub messaging",
-        "Docker containerization & environment isolation",
-        "Secure, enterprise-grade backend infrastructure"
+        "JWT, Refresh Token Rotation & Role-Based Access Control (RBAC)",
+        "Zod schema validation & centralized error handling",
+        "Redis caching, rate limiting & background queues",
+        "Docker & Docker Compose multi-container deployment",
+        "Automated testing with Vitest & Supertest"
       ],
       color: "from-purple-500 to-indigo-600",
       shadow: "shadow-purple-500/20"
@@ -75,10 +75,10 @@ export default function Services() {
         "Large Language Model (LLM) API integration (OpenAI, Claude)",
         "LangChain & LangGraph agentic workflow development",
         "Retrieval-Augmented Generation (RAG) system engineering",
-        "Vector Database implementation (Pinecone, ChromaDB, pgvector)",
-        "Semantic search & document embedding pipelines",
-        "Full-stack Next.js + FastAPI AI application architecture",
-        "Real-time AI streaming & interactive UI",
+        "Vector Database implementation (pgvector, Pinecone, ChromaDB)",
+        "Semantic & hybrid search with document embedding pipelines",
+        "Full-stack Next.js + TypeScript AI application architecture",
+        "Real-time AI streaming, tool calling & interactive UI",
         "Prompt engineering & system guardrails",
         "End-to-end production deployment & monitoring",
         "Intelligent software system development"

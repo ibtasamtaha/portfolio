@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://portfolio-ibtesam-taha.vercel.app/sitemap.xml
+Sitemap: https://www.ibtesamtaha.codes/sitemap.xml

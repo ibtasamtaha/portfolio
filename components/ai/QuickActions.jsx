@@ -5,7 +5,6 @@ export default function QuickActions({ onAction }) {
     { label: "Explore Projects", type: "navigate", target: "projects" },
     { label: "Check Job Fit", type: "text", text: "I'm hiring a developer. Let's check if Taha is a good fit." },
     { label: "About Taha", type: "navigate", target: "about" },
-    { label: "View Resume", type: "action", action: "open_resume" },
     { label: "Contact Taha", type: "navigate", target: "contact" },
   ];
 

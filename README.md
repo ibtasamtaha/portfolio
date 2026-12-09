@@ -1,11 +1,11 @@
 # Ibtasam Mubbasir Taha — Portfolio
 
-A modern, responsive, and animated personal portfolio website built with Next.js, React, TypeScript, and Tailwind CSS.  
-This portfolio showcases my skills, projects, development journey, and contact information as a Full Stack Developer.
+A modern, responsive, and animated personal portfolio website built with Next.js, React, and Tailwind CSS.  
+This portfolio showcases my skills, projects, development journey, and contact information as a Full Stack Software Engineer.
 
 ## 🚀 Live Demo
 
-[Live Link](https://portfolio-ibtesam-taha.vercel.app/)
+[Live Link](https://www.ibtesamtaha.codes/) · [Fallback](https://portfolio-ibtesam-taha.vercel.app/)
 
 ## 👨‍💻 About Me
 

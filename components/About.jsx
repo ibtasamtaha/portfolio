@@ -10,8 +10,8 @@ export default function About() {
   const aboutCards = useMemo(() => [
     {
       icon: HiOutlineLightningBolt,
-      title: "3+ Projects",
-      description: "Built real-world applications including DineSpot.",
+      title: "6+ Projects",
+      description: "Built production-grade apps including DineSpot & Rolebix.",
       color: "text-cyan-400"
     },
     {
@@ -80,7 +80,7 @@ export default function About() {
                     <HiOutlineBookOpen size={100} />
                   </div>
                   <p className="text-gray-300 italic text-base sm:text-lg leading-relaxed relative z-10 font-medium text-center sm:text-left">
-                    "I believe that the best way to predict the future is to create it. Coding is my tool for creation."
+                    &ldquo;I believe that the best way to predict the future is to create it. Coding is my tool for creation.&rdquo;
                   </p>
                 </div>
               </div>
@@ -133,16 +133,16 @@ export default function About() {
                 I am a passionate <span className="text-white font-bold">Full Stack Software Engineer</span> specializing in building production-grade enterprise applications and AI-powered systems. I combine clean architecture with thoughtful engineering to craft fast, highly scalable, and intuitive digital solutions.
               </motion.p>
               <motion.p variants={{ hidden: { opacity: 0, y: 15 }, visible: { opacity: 1, y: 0 } }}>
-                I build scalable backends and APIs using a robust <span className="text-white font-bold">TypeScript ecosystem — Node.js, Express, and NestJS</span>. On the data layer, I architect reliable systems with <span className="text-white font-bold">PostgreSQL</span>, <span className="text-white font-bold">MongoDB</span>, and <span className="text-white font-bold">Prisma ORM</span>.
+                I build scalable backends and multi-tenant SaaS APIs using a robust <span className="text-white font-bold">TypeScript ecosystem — Node.js, Express, and NestJS</span> with Zod validation and RBAC. On the data layer, I architect reliable systems with <span className="text-white font-bold">PostgreSQL</span>, <span className="text-white font-bold">Drizzle ORM</span>, <span className="text-white font-bold">Redis</span>, and <span className="text-white font-bold">MongoDB</span>.
               </motion.p>
               <motion.p variants={{ hidden: { opacity: 0, y: 15 }, visible: { opacity: 1, y: 0 } }} className="relative">
                 <span className="relative inline-block">
                   <span className="absolute -inset-1 bg-gradient-to-r from-cyan-500/10 to-purple-500/10 rounded-lg blur-sm" />
-                  <span className="relative">At the intelligence layer, I integrate <span className="text-cyan-400 font-bold">LangChain</span>, <span className="text-cyan-400 font-bold">Vector Databases</span>, and <span className="text-cyan-400 font-bold">RAG systems</span> — building AI-powered applications that reason, retrieve, and respond with context.</span>
+                  <span className="relative">At the intelligence layer, I integrate <span className="text-cyan-400 font-bold">LangChain</span>, <span className="text-cyan-400 font-bold">LangGraph</span>, <span className="text-cyan-400 font-bold">pgvector</span>, and <span className="text-cyan-400 font-bold">RAG systems</span> — building multi-agent AI applications with tool calling and guardrails.</span>
                 </span>
               </motion.p>
               <motion.p variants={{ hidden: { opacity: 0, y: 15 }, visible: { opacity: 1, y: 0 } }}>
-                On the frontend, I craft responsive, high-performance interfaces using <span className="text-white font-bold">React</span>, <span className="text-white font-bold">Next.js</span>, <span className="text-white font-bold">TypeScript</span>, and <span className="text-white font-bold">Tailwind CSS</span>. Production-grade projects like <span className="text-cyan-400 font-bold">DineSpot</span> reflect this end-to-end engineering rigor — combining modern web architectures with dedicated backend APIs, role-based authentication, containerization via <span className="text-white font-bold">Docker</span>, and cloud deployments across <span className="text-white font-bold">AWS</span> and <span className="text-white font-bold">Vercel</span>.
+                On the frontend, I craft responsive, high-performance interfaces using <span className="text-white font-bold">React</span>, <span className="text-white font-bold">Next.js</span>, <span className="text-white font-bold">TypeScript</span>, <span className="text-white font-bold">TanStack Query</span>, and <span className="text-white font-bold">Tailwind CSS</span>. Production-grade projects like <span className="text-cyan-400 font-bold">DineSpot</span> reflect this end-to-end engineering rigor — combining modern web architectures with dedicated backend APIs, role-based authentication, containerization via <span className="text-white font-bold">Docker</span>, CI/CD with <span className="text-white font-bold">GitHub Actions</span>, and cloud deployments across <span className="text-white font-bold">AWS</span> and <span className="text-white font-bold">Vercel</span>.
               </motion.p>
               <motion.p variants={{ hidden: { opacity: 0, y: 15 }, visible: { opacity: 1, y: 0 } }}>
                 Continuous learning, architectural discipline, and real-world execution drive my work. My goal is to engineer high-impact products, collaborate with forward-thinking engineering teams, and solve complex software challenges in enterprise and startup environments.

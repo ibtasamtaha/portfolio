@@ -2,86 +2,95 @@ import "./globals.css";
 import SmoothScroll from "@/components/SmoothScroll";
 import Cursor from "@/components/Cursor";
 import TahaAIWidget from "@/components/ai/TahaAIWidget";
+import { PUBLIC_LINKS, getSiteUrl } from "@/lib/constants";
 
-export const metadata = {
-  metadataBase: new URL("https://portfolio-ibtesam-taha.vercel.app"),
-  title: "Ibtasam Taha | Full Stack Software Engineer",
-  description:
-    "Full Stack Software Engineer building enterprise applications, AI systems, scalable backends with TypeScript & Python.",
-  keywords: [
-    "Ibtasam",
-    "Taha",
-    "Ibtasam Taha",
-    "Taha developer",
-    "Ibtasam portfolio",
-    "Full Stack Software Engineer",
-    "Software Engineer",
-    "Frontend Developer",
-    "Backend Developer",
-    "React Developer",
-    "Next.js Developer",
-    "TypeScript Developer",
-    "Bangladesh Developer"
-  ],
-  alternates: {
-    canonical: "/",
-  },
-  authors: [
-    { name: "Ibtasam Taha", url: "https://portfolio-ibtesam-taha.vercel.app" }
-  ],
-  creator: "Ibtasam Taha",
+export function generateMetadata() {
+  const siteUrl = getSiteUrl();
 
-  verification: {
-    google: "Uu0xY9pNNCu16yRJRmUN9kc3PNR2zcXdiEBbIywuU0Y"
-  },
-
-  openGraph: {
-    type: "website",
-    locale: "en_US",
-    url: "https://portfolio-ibtesam-taha.vercel.app",
+  return {
+    metadataBase: new URL(siteUrl),
     title: "Ibtasam Taha | Full Stack Software Engineer",
     description:
-      "Full Stack Software Engineer building enterprise applications, AI systems, scalable backends with TypeScript & Python.",
-    siteName: "Ibtasam Taha Portfolio",
-    images: [
-      {
-        url: "/images/profile.jpg",
-        width: 1200,
-        height: 630,
-        alt: "Ibtasam Taha | Full Stack Software Engineer Portfolio",
-      },
+      "Full Stack Software Engineer building multi-tenant SaaS applications, AI systems, and scalable backends with TypeScript, Node.js, Next.js, PostgreSQL, and Drizzle ORM.",
+    keywords: [
+      "Ibtasam",
+      "Taha",
+      "Ibtasam Taha",
+      "Taha developer",
+      "Ibtasam portfolio",
+      "Full Stack Software Engineer",
+      "Software Engineer",
+      "Frontend Developer",
+      "Backend Developer",
+      "React Developer",
+      "Next.js Developer",
+      "TypeScript Developer",
+      "NestJS Developer",
+      "AI Engineer",
+      "Bangladesh Developer",
     ],
-  },
+    alternates: {
+      canonical: "/",
+    },
+    authors: [{ name: "Ibtasam Taha", url: siteUrl }],
+    creator: "Ibtasam Taha",
 
-  twitter: {
-    card: "summary_large_image",
-    title: "Ibtasam Taha | Full Stack Software Engineer",
-    description:
-      "Full Stack Software Engineer building enterprise applications, AI systems, scalable backends with TypeScript & Python.",
-    images: ["/images/profile.jpg"],
-  },
-};
+    verification: {
+      google: "Uu0xY9pNNCu16yRJRmUN9kc3PNR2zcXdiEBbIywuU0Y",
+    },
 
-const personSchema = {
-  "@context": "https://schema.org",
-  "@type": "Person",
-  name: "Ibtasam Taha",
-  alternateName: ["Taha", "Ibtasam", "Taha Developer"],
-  url: "https://portfolio-ibtesam-taha.vercel.app",
-  jobTitle: "Full Stack Software Engineer",
-  description: "Full Stack Software Engineer building enterprise applications, AI-powered systems, and scalable backends across TypeScript & Python.",
-  address: {
-    "@type": "PostalAddress",
-    addressCountry: "Bangladesh",
-  },
-  sameAs: [
-    "https://github.com/Tahaimage8",
-    "https://www.facebook.com/ibtesamtaha1/",
-    "https://www.instagram.com/ibtesamtaha1",
-  ],
-};
+    openGraph: {
+      type: "website",
+      locale: "en_US",
+      url: siteUrl,
+      title: "Ibtasam Taha | Full Stack Software Engineer",
+      description:
+        "Full Stack Software Engineer building multi-tenant SaaS applications, AI systems, and scalable backends with TypeScript, Node.js, Next.js, PostgreSQL, and Drizzle ORM.",
+      siteName: "Ibtasam Taha Portfolio",
+      images: [
+        {
+          url: "/images/profile.jpg",
+          width: 1200,
+          height: 630,
+          alt: "Ibtasam Taha | Full Stack Software Engineer Portfolio",
+        },
+      ],
+    },
+
+    twitter: {
+      card: "summary_large_image",
+      title: "Ibtasam Taha | Full Stack Software Engineer",
+      description:
+        "Full Stack Software Engineer building multi-tenant SaaS applications, AI systems, and scalable backends with TypeScript, Node.js, Next.js, PostgreSQL, and Drizzle ORM.",
+      images: ["/images/profile.jpg"],
+    },
+  };
+}
 
 export default function RootLayout({ children }) {
+  const siteUrl = getSiteUrl();
+  const personSchema = {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: "Ibtasam Taha",
+    alternateName: ["Taha", "Ibtasam", "Taha Developer"],
+    url: siteUrl,
+    jobTitle: "Full Stack Software Engineer",
+    description:
+      "Full Stack Software Engineer building multi-tenant SaaS applications, AI-powered systems, and scalable backends across TypeScript, Node.js, Next.js, PostgreSQL, and Drizzle ORM.",
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: "Dhaka",
+      addressCountry: "Bangladesh",
+    },
+    sameAs: [
+      PUBLIC_LINKS.GITHUB,
+      PUBLIC_LINKS.LINKEDIN,
+      PUBLIC_LINKS.FACEBOOK,
+      "https://www.instagram.com/ibtesamtaha1",
+    ],
+  };
+
   return (
     <html lang="en" className="dark">
       <head>

@@ -2,7 +2,7 @@
 
 import { memo, useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { HiOutlineMail, HiOutlinePhone, HiOutlineLocationMarker, HiCheckCircle, HiExclamationCircle } from "react-icons/hi";
+import { HiOutlineMail, HiOutlineLocationMarker, HiCheckCircle, HiExclamationCircle } from "react-icons/hi";
 import { FiSend } from "react-icons/fi";
 import { FaGithub, FaLinkedin, FaFacebook } from "react-icons/fa";
 import Container from "./Container";
@@ -86,6 +86,14 @@ const Contact = memo(() => {
       const data = await res.json();
 
       if (res.ok && data.success) {
+        if (data.fallback === "mailto") {
+          const mailtoSubject = encodeURIComponent(formData.subject.trim());
+          const mailtoBody = encodeURIComponent(
+            `Name: ${formData.name.trim()}\nEmail: ${formData.email.trim()}\n\n${formData.message.trim()}`
+          );
+          window.location.href = `mailto:${PUBLIC_LINKS.EMAIL}?subject=${mailtoSubject}&body=${mailtoBody}`;
+        }
+
         setStatus("success");
         setResponseMessage(data.message || "Thank you! Your message has been sent successfully.");
         setFormData({ name: "", email: "", subject: "", message: "", website: "" });
@@ -127,19 +135,37 @@ const Contact = memo(() => {
               Get In Touch
             </motion.div>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black mb-8 leading-tight tracking-tight">
-              Let's Create Something <br className="hidden sm:block" />
+              Let&apos;s Create Something <br className="hidden sm:block" />
               <span className="text-gradient">Exceptional</span>
             </h2>
             <p className="text-gray-400 text-base md:text-lg mb-12 max-w-xl mx-auto lg:mx-0 leading-7 font-medium">
-              Have a visionary project in mind or just want to say hello? I'm always 
+              Have a visionary project in mind or just want to say hello? I&apos;m always 
               open to discussing new opportunities and creative collaborations.
             </p>
             
             <div className="space-y-6 sm:space-y-8">
               {[
-                { icon: HiOutlineMail, label: "Email", val: "tahaimage8@gmail.com", color: "text-cyan-400" },
-                { icon: HiOutlinePhone, label: "Phone", val: "014********", color: "text-purple-400" },
-                { icon: HiOutlineLocationMarker, label: "Location", val: "Dhaka, Bangladesh", color: "text-blue-400" }
+                {
+                  icon: HiOutlineMail,
+                  label: "Email (Contact & Hiring)",
+                  val: PUBLIC_LINKS.EMAIL,
+                  href: `mailto:${PUBLIC_LINKS.EMAIL}`,
+                  color: "text-cyan-400"
+                },
+                {
+                  icon: FaLinkedin,
+                  label: "LinkedIn (Hiring & Network)",
+                  val: "linkedin.com/in/ibtasam-taha",
+                  href: PUBLIC_LINKS.LINKEDIN,
+                  external: true,
+                  color: "text-purple-400"
+                },
+                {
+                  icon: HiOutlineLocationMarker,
+                  label: "Location",
+                  val: "Dhaka, Bangladesh",
+                  color: "text-blue-400"
+                }
               ].map((item, i) => (
                 <div key={i} className="flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-6 group">
                   <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-[20px] sm:rounded-[24px] glass flex items-center justify-center text-gray-400 group-hover:bg-white/5 transition-all duration-500 border border-white/5 shrink-0">
@@ -148,7 +174,18 @@ const Contact = memo(() => {
                   </div>
                   <div>
                     <h4 className="text-[10px] text-gray-500 uppercase tracking-[0.3em] font-black mb-1">{item.label}</h4>
-                    <p className="text-lg sm:text-xl font-black text-white group-hover:text-cyan-400 transition-colors">{item.val}</p>
+                    {item.href ? (
+                      <a
+                        href={item.href}
+                        target={item.external ? "_blank" : undefined}
+                        rel={item.external ? "noopener noreferrer" : undefined}
+                        className="text-lg sm:text-xl font-black text-white group-hover:text-cyan-400 transition-colors break-all"
+                      >
+                        {item.val}
+                      </a>
+                    ) : (
+                      <p className="text-lg sm:text-xl font-black text-white group-hover:text-cyan-400 transition-colors">{item.val}</p>
+                    )}
                   </div>
                 </div>
               ))}
@@ -347,6 +384,16 @@ const Contact = memo(() => {
                     </>
                   )}
                 </motion.button>
+
+                <div className="text-center pt-1">
+                  <a
+                    href={`mailto:${PUBLIC_LINKS.EMAIL}?subject=${encodeURIComponent("Hiring / Project Inquiry")}`}
+                    className="inline-flex items-center gap-2 text-xs font-bold text-gray-400 hover:text-cyan-400 transition-colors"
+                  >
+                    <HiOutlineMail size={15} />
+                    <span>Or email me directly at {PUBLIC_LINKS.EMAIL}</span>
+                  </a>
+                </div>
               </form>
             </div>
           </motion.div>

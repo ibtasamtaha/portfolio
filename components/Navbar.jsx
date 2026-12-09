@@ -4,7 +4,6 @@ import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { HiMenuAlt3, HiX } from "react-icons/hi";
 import { FaGithub, FaLinkedin, FaFacebook } from "react-icons/fa";
-import { FiDownload } from "react-icons/fi";
 import Container from "./Container";
 
 import { PUBLIC_LINKS } from "@/lib/constants";
@@ -114,16 +113,6 @@ export default function Navbar() {
                   <social.icon size={18} />
                 </motion.a>
               ))}
-              <motion.a
-                href={PUBLIC_LINKS.RESUME}
-                target="_blank"
-                rel="noopener noreferrer"
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                className="px-5 py-2.5 glass border-white/10 text-cyan-400 text-[11px] font-black uppercase tracking-widest rounded-xl flex items-center gap-2 hover:bg-cyan-500/10 transition-all"
-              >
-                CV <FiDownload size={14} />
-              </motion.a>
             </div>
           </div>
 
@@ -176,15 +165,6 @@ export default function Navbar() {
                 transition={{ delay: 0.4 }}
                 className="mt-10 flex flex-col items-center gap-6 w-full px-8"
               >
-                <a
-                  href={PUBLIC_LINKS.RESUME}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full py-4 glass border-white/10 text-cyan-400 font-black rounded-2xl flex items-center justify-center gap-3 active:scale-95 transition-all text-lg"
-                >
-                  Download CV <FiDownload size={20} />
-                </a>
-
                 <div className="flex gap-6">
                   {socialLinks.map((social, i) => (
                     <a

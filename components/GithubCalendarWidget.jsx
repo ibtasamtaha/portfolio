@@ -1,17 +1,19 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useSyncExternalStore } from "react";
 import { GitHubCalendar } from "react-github-calendar";
 import { motion } from "framer-motion";
 import { FaGithub, FaFire, FaCodeBranch } from "react-icons/fa";
 import { HiOutlineSparkles } from "react-icons/hi2";
 
-export default function GithubCalendarWidget({ username = "Tahaimage8" }) {
-  const [mounted, setMounted] = useState(false);
+const emptySubscribe = () => () => {};
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+export default function GithubCalendarWidget({ username = "Tahaimage8" }) {
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
 
   // Sleek, high-contrast dark neon cyan theme
   const explicitTheme = {

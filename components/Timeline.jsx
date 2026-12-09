@@ -76,7 +76,7 @@ export default function Timeline() {
     }
   ], []);
 
-  const phases = ["FOUNDATION", "FRONTEND", "FULL STACK", "ENTERPRISE"];
+  const phases = useMemo(() => ["FOUNDATION", "FRONTEND", "FULL STACK", "ENTERPRISE"], []);
 
   const containerRef = useRef(null);
   const { scrollYProgress } = useScroll({

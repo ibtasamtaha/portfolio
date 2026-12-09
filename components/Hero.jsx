@@ -3,7 +3,7 @@
 import { memo } from "react";
 import { motion } from "framer-motion";
 import { HiArrowRight, HiOutlineCode, HiOutlineDeviceMobile } from "react-icons/hi";
-import { FiLayout, FiDownload } from "react-icons/fi";
+import { FiLayout } from "react-icons/fi";
 import Image from "next/image";
 import { useState } from "react";
 import Container from "./Container";
@@ -92,16 +92,6 @@ const Hero = memo(() => {
               >
                 Contact Me
               </motion.a>
-              <motion.a
-                href="https://drive.google.com/file/d/1rpHSwdCkjSCTFdDJhZ6WfVsppqkvfi-h/view?usp=drive_link"
-                target="_blank"
-                rel="noopener noreferrer"
-                whileHover={{ scale: 1.05, y: -2 }}
-                whileTap={{ scale: 0.98 }}
-                className="px-10 py-5 glass border-cyan-500/30 text-cyan-400 font-black rounded-2xl flex items-center gap-3 transition-all hover:bg-cyan-500/10 btn-neon-glow group will-change-transform"
-              >
-                Download CV <FiDownload size={20} className="group-hover:translate-y-1 transition-transform" />
-              </motion.a>
             </motion.div>
 
             {/* Stats */}
@@ -111,7 +101,7 @@ const Hero = memo(() => {
               className="grid grid-cols-3 gap-8 max-w-md mx-auto lg:mx-0 pt-12 border-t border-white/5 will-change-[opacity,transform]"
             >
               {[
-                { val: "10+", label: "Projects" },
+                { val: "6+", label: "Projects" },
                 { val: "Clean", label: "Architecture" },
                 { val: "Scalable", label: "Systems" }
               ].map((stat, i) => (

@@ -4,9 +4,9 @@ import { motion } from "framer-motion";
 import { 
   SiNextdotjs, SiReact, SiJavascript, SiTypescript, SiHtml5, SiCss, SiTailwindcss,
   SiNodedotjs, SiExpress, SiNestjs,
-  SiMongodb, SiPostgresql, SiPrisma,
-  SiDocker, SiNginx, SiVercel, SiNetlify, SiGit, SiGithub,
-  SiFramer, SiGreensock, SiFigma, SiDaisyui
+  SiMongodb, SiPostgresql, SiRedis, SiDrizzle,
+  SiDocker, SiNginx, SiVercel, SiNetlify, SiGit, SiGithub, SiGithubactions,
+  SiFramer, SiGreensock, SiFigma, SiDaisyui, SiVitest, SiReactquery, SiZod
 } from "react-icons/si";
 import { FaAws } from "react-icons/fa";
 import { VscCode, VscServer, VscDatabase } from "react-icons/vsc";
@@ -22,32 +22,41 @@ const skillCategories = [
       { name: "React", icon: SiReact, color: "#61DAFB" },
       { name: "TypeScript", icon: SiTypescript, color: "#3178C6" },
       { name: "JavaScript", icon: SiJavascript, color: "#F7DF1E" },
+      { name: "Tailwind CSS", icon: SiTailwindcss, color: "#06B6D4" },
+      { name: "shadcn/ui", icon: VscCode, color: "#FFFFFF" },
+      { name: "TanStack Query", icon: SiReactquery, color: "#FF4154" },
+      { name: "TanStack Table", icon: VscCode, color: "#06B6D4" },
+      { name: "React Hook Form", icon: VscCode, color: "#EC5990" },
+      { name: "Recharts", icon: VscCode, color: "#22B5BF" },
       { name: "HTML5", icon: SiHtml5, color: "#E34F26" },
       { name: "CSS3", icon: SiCss, color: "#1572B6" },
-      { name: "Tailwind CSS", icon: SiTailwindcss, color: "#06B6D4" },
       { name: "HeroUI", icon: VscCode, color: "#FFFFFF" }
     ]
   },
   {
-    title: "Backend Development",
+    title: "Backend & Architecture",
     description: "BUILDING SECURE AND SCALABLE APIS",
     skills: [
       { name: "Node.js", icon: SiNodedotjs, color: "#339933" },
       { name: "Express.js", icon: SiExpress, color: "#E2E8F0" },
       { name: "NestJS", icon: SiNestjs, color: "#E0234E" },
       { name: "REST APIs", icon: VscServer, color: "#94A3B8" },
-      { name: "Better Auth", icon: HiOutlineShieldCheck, color: "#06B6D4" },
-      { name: "Authentication", icon: HiOutlineShieldCheck, color: "#38BDF8" }
+      { name: "Zod Validation", icon: SiZod, color: "#3E67B1" },
+      { name: "JWT & RBAC", icon: HiOutlineShieldCheck, color: "#38BDF8" },
+      { name: "Multi-Tenant SaaS", icon: VscServer, color: "#A855F7" },
+      { name: "Better Auth", icon: HiOutlineShieldCheck, color: "#06B6D4" }
     ]
   },
   {
-    title: "Database",
+    title: "Database & Caching",
     description: "MANAGING RELIABLE APPLICATION DATA",
     skills: [
-      { name: "SQL", icon: VscDatabase, color: "#00758F" },
       { name: "PostgreSQL", icon: SiPostgresql, color: "#336791" },
-      { name: "Prisma ORM", icon: SiPrisma, color: "#E2E8F0" },
-      { name: "MongoDB", icon: SiMongodb, color: "#47A248" }
+      { name: "Drizzle ORM", icon: SiDrizzle, color: "#C5F74F" },
+      { name: "Redis", icon: SiRedis, color: "#DC382D" },
+      { name: "SQL", icon: VscDatabase, color: "#00758F" },
+      { name: "MongoDB", icon: SiMongodb, color: "#47A248" },
+      { name: "pgvector", icon: VscDatabase, color: "#38BDF8" }
     ]
   },
   {
@@ -55,23 +64,30 @@ const skillCategories = [
     description: "INTEGRATING INTELLIGENT AI SYSTEMS",
     skills: [
       { name: "LangChain", icon: HiOutlineSparkles, color: "#38BDF8" },
-      { name: "VectorDB", icon: VscServer, color: "#A855F7" },
-      { name: "OpenAI API", icon: HiOutlineCpuChip, color: "#10A37F" },
-      { name: "RAG", icon: HiOutlineSparkles, color: "#06B6D4" },
-      { name: "LangGraph", icon: HiOutlineCpuChip, color: "#818CF8", mastering: true },
-      { name: "Agentic AI", icon: HiOutlineSparkles, color: "#EC4899" },
-      { name: "Embeddings", icon: VscServer, color: "#38BDF8" }
+      { name: "LangGraph", icon: HiOutlineCpuChip, color: "#818CF8" },
+      { name: "RAG Systems", icon: HiOutlineSparkles, color: "#06B6D4" },
+      { name: "Multi-Agent Systems", icon: HiOutlineCpuChip, color: "#EC4899" },
+      { name: "Tool Calling", icon: VscServer, color: "#22D3EE" },
+      { name: "VectorDB", icon: VscDatabase, color: "#A855F7" },
+      { name: "Embeddings", icon: VscServer, color: "#38BDF8" },
+      { name: "AI Guardrails", icon: HiOutlineShieldCheck, color: "#10B981" },
+      { name: "Prompt Engineering", icon: HiOutlineSparkles, color: "#F59E0B" },
+      { name: "MCP", icon: HiOutlineCpuChip, color: "#38BDF8" },
+      { name: "OpenAI API", icon: HiOutlineCpuChip, color: "#10A37F" }
     ]
   },
   {
-    title: "DevOps & Cloud",
-    description: "DEPLOYING MODERN WEB APPLICATIONS",
+    title: "DevOps, Cloud & Testing",
+    description: "DEPLOYING & TESTING MODERN APPS",
     skills: [
-      { name: "Docker", icon: SiDocker, color: "#2496ED", mastering: true },
-      { name: "Containerization", icon: SiDocker, color: "#38BDF8" },
+      { name: "Docker", icon: SiDocker, color: "#2496ED" },
+      { name: "Docker Compose", icon: SiDocker, color: "#38BDF8" },
+      { name: "Nginx", icon: SiNginx, color: "#009639" },
+      { name: "GitHub Actions", icon: SiGithubactions, color: "#2088FF" },
       { name: "CI/CD Pipelines", icon: VscServer, color: "#A855F7" },
-      { name: "Nginx", icon: SiNginx, color: "#009639", mastering: true },
-      { name: "AWS", icon: FaAws, color: "#FF9900", mastering: true },
+      { name: "AWS (EC2, S3)", icon: FaAws, color: "#FF9900" },
+      { name: "Vitest", icon: SiVitest, color: "#6E9F18" },
+      { name: "Supertest", icon: VscServer, color: "#E2E8F0" },
       { name: "Vercel", icon: SiVercel, color: "#FFFFFF" },
       { name: "Netlify", icon: SiNetlify, color: "#00C7B7" },
       { name: "Git", icon: SiGit, color: "#F05032" },

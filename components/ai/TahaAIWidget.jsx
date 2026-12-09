@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { HiOutlineSparkles, HiX, HiOutlinePaperAirplane, HiOutlineChatAlt2 } from 'react-icons/hi';
 import ChatMessage from './ChatMessage';
 import QuickActions from './QuickActions';
+import { PUBLIC_LINKS } from '@/lib/constants';
 
 export default function TahaAIWidget() {
   const [isOpen, setIsOpen] = useState(false);
@@ -35,9 +36,9 @@ export default function TahaAIWidget() {
       const el = document.getElementById(action.target);
       if (el) el.scrollIntoView({ behavior: 'smooth' });
     } else if (action.type === 'open_resume') {
-      window.open('https://drive.google.com/file/d/1rpHSwdCkjSCTFdDJhZ6WfVsppqkvfi-h/view?usp=drive_link', '_blank', 'noopener,noreferrer');
+      window.open(PUBLIC_LINKS.RESUME, '_blank', 'noopener,noreferrer');
     } else if (action.type === 'open_github') {
-      window.open('https://github.com/tahaimage8', '_blank', 'noopener,noreferrer');
+      window.open(PUBLIC_LINKS.GITHUB, '_blank', 'noopener,noreferrer');
     } else if (action.type === 'text') {
       handleSendMessage(action.text);
     } else if (action.type === 'show_project') {
