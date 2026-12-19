@@ -1,0 +1,108 @@
+export const skillCategories = [
+  {
+    id: "frontend",
+    title: "Frontend",
+    caption: "Interfaces & State",
+    skills: [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "JavaScript",
+      "Tailwind CSS",
+      "shadcn/ui",
+      "TanStack Query",
+      "TanStack Table",
+      "React Hook Form",
+      "Recharts",
+      "HTML5",
+      "CSS3",
+      "HeroUI",
+    ],
+  },
+  {
+    id: "backend",
+    title: "Backend & Architecture",
+    caption: "APIs & Multi-Tenancy",
+    skills: [
+      "Node.js",
+      "Express.js",
+      "NestJS",
+      "REST APIs",
+      "Zod Validation",
+      "JWT & RBAC",
+      "Multi-Tenant SaaS",
+      "Better Auth",
+      "Swagger / OpenAPI",
+    ],
+  },
+  {
+    id: "database",
+    title: "Database & Caching",
+    caption: "Storage & Retrieval",
+    skills: [
+      "PostgreSQL",
+      "Drizzle ORM",
+      "Redis",
+      "SQL",
+      "MongoDB",
+      "pgvector",
+    ],
+  },
+  {
+    id: "applied_ai",
+    title: "Applied AI",
+    caption: "LLMs & Agentic Workflows",
+    skills: [
+      "LangChain",
+      "LangGraph",
+      "RAG Systems",
+      "Multi-Agent Systems",
+      "Tool Calling",
+      "VectorDB",
+      "Embeddings",
+      "AI Guardrails",
+      "Prompt Engineering",
+      "MCP",
+      "OpenAI API",
+    ],
+  },
+  {
+    id: "devops_cloud",
+    title: "DevOps, Cloud & Testing",
+    caption: "Ship & Verify",
+    skills: [
+      "Docker",
+      "Docker Compose",
+      "Nginx",
+      "GitHub Actions",
+      "CI/CD Pipelines",
+      "AWS (EC2, S3, IAM)",
+      "VPS Deployment",
+      "Vitest",
+      "Supertest",
+      "Vercel",
+      "Netlify",
+      "Git",
+      "GitHub",
+    ],
+  },
+  {
+    id: "ui_motion",
+    title: "UI & Motion",
+    caption: "Polish & Craft",
+    skills: [
+      "Framer Motion",
+      "GSAP",
+      "Figma",
+      "DaisyUI",
+      "Responsive Design",
+      "UI Design",
+    ],
+  },
+];
+
+// Flat map exported for Taha AI capability verification (single source of truth)
+export const skills = skillCategories.reduce((acc, cat) => {
+  acc[cat.id] = cat.skills;
+  return acc;
+}, {});
