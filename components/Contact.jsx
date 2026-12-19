@@ -1,12 +1,21 @@
 "use client";
 
 import { memo, useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { HiOutlineMail, HiOutlineLocationMarker, HiCheckCircle, HiExclamationCircle } from "react-icons/hi";
+import { AnimatePresence, motion } from "framer-motion";
+import {
+  HiOutlineMail,
+  HiOutlineLocationMarker,
+  HiCheckCircle,
+  HiExclamationCircle,
+  HiOutlineCheck,
+  HiOutlineDuplicate,
+} from "react-icons/hi";
 import { FiSend } from "react-icons/fi";
 import { FaGithub, FaLinkedin, FaFacebook } from "react-icons/fa";
 import Container from "./Container";
+import SpotlightCard from "./SpotlightCard";
 import { PUBLIC_LINKS } from "@/lib/constants";
+import { profile } from "@/data/profile";
 
 const Contact = memo(() => {
   const [formData, setFormData] = useState({
@@ -14,12 +23,13 @@ const Contact = memo(() => {
     email: "",
     subject: "",
     message: "",
-    website: "" // Honeypot field for spam prevention
+    website: "",
   });
 
   const [errors, setErrors] = useState({});
-  const [status, setStatus] = useState("idle"); // "idle" | "submitting" | "success" | "error"
+  const [status, setStatus] = useState("idle");
   const [responseMessage, setResponseMessage] = useState("");
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     const handlePrefill = (e) => {
@@ -37,6 +47,16 @@ const Contact = memo(() => {
     return () => window.removeEventListener("prefill-contact", handlePrefill);
   }, []);
 
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(PUBLIC_LINKS.EMAIL);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      window.location.href = `mailto:${PUBLIC_LINKS.EMAIL}`;
+    }
+  };
+
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
@@ -46,21 +66,21 @@ const Contact = memo(() => {
   };
 
   const validate = () => {
-    const newErrors = {};
+    const next = {};
     if (!formData.name.trim() || formData.name.trim().length < 2) {
-      newErrors.name = "Name must be at least 2 characters.";
+      next.name = "Name must be at least 2 characters.";
     }
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!formData.email.trim() || !emailRegex.test(formData.email.trim())) {
-      newErrors.email = "Please enter a valid email address.";
+      next.email = "Please enter a valid email address.";
     }
     if (!formData.subject.trim() || formData.subject.trim().length < 3) {
-      newErrors.subject = "Subject must be at least 3 characters.";
+      next.subject = "Subject must be at least 3 characters.";
     }
     if (!formData.message.trim() || formData.message.trim().length < 10) {
-      newErrors.message = "Message must be at least 10 characters.";
+      next.message = "Message must be at least 10 characters.";
     }
-    return newErrors;
+    return next;
   };
 
   const handleSubmit = async (e) => {
@@ -80,7 +100,7 @@ const Contact = memo(() => {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData)
+        body: JSON.stringify(formData),
       });
 
       const data = await res.json();
@@ -95,10 +115,9 @@ const Contact = memo(() => {
         }
 
         setStatus("success");
-        setResponseMessage(data.message || "Thank you! Your message has been sent successfully.");
+        setResponseMessage(data.message || "Your message has been sent.");
         setFormData({ name: "", email: "", subject: "", message: "", website: "" });
 
-        // Reset status back to idle after 5 seconds
         setTimeout(() => {
           setStatus("idle");
           setResponseMessage("");
@@ -107,152 +126,156 @@ const Contact = memo(() => {
         setStatus("error");
         setResponseMessage(data.message || "Failed to send message. Please try again.");
       }
-    } catch (err) {
+    } catch {
       setStatus("error");
       setResponseMessage("Network error. Please check your connection and try again.");
     }
   };
 
+  const inputBase = (hasError) =>
+    `w-full rounded-xl border bg-[#18181b]/70 px-4 py-3 text-sm text-zinc-100 placeholder:text-zinc-600 transition-colors focus:border-cyan-400/60 focus:outline-none ${
+      hasError ? "border-rose-500/60" : "border-white/10"
+    }`;
+
   return (
-    <section id="contact" className="relative overflow-hidden py-20 md:py-28">
-      <Container className="relative z-10">
-        <div className="grid gap-10 lg:grid-cols-2 items-start">
-          
-          {/* Left - Contact Info */}
-          <motion.div
-            initial={{ opacity: 0, x: -40 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8 }}
-            viewport={{ once: true }}
-            className="text-center lg:text-left will-change-transform"
-          >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true }}
-              className="inline-block px-4 py-1.5 glass rounded-full text-cyan-400 text-[10px] uppercase tracking-[0.3em] font-black mb-6"
-            >
-              Get In Touch
-            </motion.div>
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black mb-8 leading-tight tracking-tight">
-              Let&apos;s Create Something <br className="hidden sm:block" />
-              <span className="text-gradient">Exceptional</span>
+    <section id="contact" className="relative py-20 md:py-28">
+      <Container>
+        <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12">
+          {/* Left: Direct Hiring Info */}
+          <div className="lg:col-span-5">
+            <p className="eyebrow mb-3">05 // Contact &amp; Hiring</p>
+            <h2 className="font-display text-3xl font-bold tracking-tight text-zinc-50 sm:text-4xl lg:text-[2.75rem]">
+              Let&apos;s build something <span className="text-gradient">reliable.</span>
             </h2>
-            <p className="text-gray-400 text-base md:text-lg mb-12 max-w-xl mx-auto lg:mx-0 leading-7 font-medium">
-              Have a visionary project in mind or just want to say hello? I&apos;m always 
-              open to discussing new opportunities and creative collaborations.
+            <p className="mt-4 text-sm leading-relaxed text-zinc-400 sm:text-base">
+              Open to full-time software engineering roles, remote teams, and ambitious freelance
+              builds. {profile.replySla}.
             </p>
-            
-            <div className="space-y-6 sm:space-y-8">
-              {[
-                {
-                  icon: HiOutlineMail,
-                  label: "Email (Contact & Hiring)",
-                  val: PUBLIC_LINKS.EMAIL,
-                  href: `mailto:${PUBLIC_LINKS.EMAIL}`,
-                  color: "text-cyan-400"
-                },
-                {
-                  icon: FaLinkedin,
-                  label: "LinkedIn (Hiring & Network)",
-                  val: "linkedin.com/in/ibtasam-taha",
-                  href: PUBLIC_LINKS.LINKEDIN,
-                  external: true,
-                  color: "text-purple-400"
-                },
-                {
-                  icon: HiOutlineLocationMarker,
-                  label: "Location",
-                  val: "Dhaka, Bangladesh",
-                  color: "text-blue-400"
-                }
-              ].map((item, i) => (
-                <div key={i} className="flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-6 group">
-                  <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-[20px] sm:rounded-[24px] glass flex items-center justify-center text-gray-400 group-hover:bg-white/5 transition-all duration-500 border border-white/5 shrink-0">
-                    <item.icon size={24} className={`sm:hidden ${item.color}`} />
-                    <item.icon size={28} className={`hidden sm:block ${item.color}`} />
+
+            <div className="mt-8 space-y-3">
+              {/* Email */}
+              <SpotlightCard className="p-4">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex min-w-0 items-center gap-3.5">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#18181b] text-cyan-400">
+                      <HiOutlineMail size={19} />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
+                        Email (Direct &amp; Hiring)
+                      </div>
+                      <a
+                        href={`mailto:${PUBLIC_LINKS.EMAIL}`}
+                        className="block truncate text-sm font-semibold text-zinc-100 transition-colors hover:text-cyan-300"
+                      >
+                        {PUBLIC_LINKS.EMAIL}
+                      </a>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={copyEmail}
+                    aria-label="Copy email address"
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] text-zinc-400 transition-colors hover:text-cyan-300"
+                  >
+                    {copied ? (
+                      <HiOutlineCheck size={15} className="text-emerald-400" />
+                    ) : (
+                      <HiOutlineDuplicate size={15} />
+                    )}
+                  </button>
+                </div>
+              </SpotlightCard>
+
+              {/* LinkedIn */}
+              <SpotlightCard className="p-4">
+                <a
+                  href={PUBLIC_LINKS.LINKEDIN}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-3.5"
+                >
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#18181b] text-cyan-400">
+                    <FaLinkedin size={18} />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
+                      LinkedIn (Hiring &amp; Network)
+                    </div>
+                    <div className="truncate text-sm font-semibold text-zinc-100 transition-colors hover:text-cyan-300">
+                      linkedin.com/in/ibtasam-taha
+                    </div>
+                  </div>
+                </a>
+              </SpotlightCard>
+
+              {/* Location */}
+              <SpotlightCard className="p-4">
+                <div className="flex items-center gap-3.5">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#18181b] text-cyan-400">
+                    <HiOutlineLocationMarker size={19} />
                   </div>
                   <div>
-                    <h4 className="text-[10px] text-gray-500 uppercase tracking-[0.3em] font-black mb-1">{item.label}</h4>
-                    {item.href ? (
-                      <a
-                        href={item.href}
-                        target={item.external ? "_blank" : undefined}
-                        rel={item.external ? "noopener noreferrer" : undefined}
-                        className="text-lg sm:text-xl font-black text-white group-hover:text-cyan-400 transition-colors break-all"
-                      >
-                        {item.val}
-                      </a>
-                    ) : (
-                      <p className="text-lg sm:text-xl font-black text-white group-hover:text-cyan-400 transition-colors">{item.val}</p>
-                    )}
+                    <div className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
+                      Location
+                    </div>
+                    <div className="text-sm font-semibold text-zinc-100">
+                      {profile.location}
+                    </div>
                   </div>
                 </div>
-              ))}
+              </SpotlightCard>
             </div>
-            
-            {/* Social Links */}
-            <div className="mt-12 sm:mt-16 flex justify-center lg:justify-start gap-4 sm:gap-5">
+
+            <div className="mt-6 flex items-center gap-2">
               {[
                 { icon: FaGithub, href: PUBLIC_LINKS.GITHUB, label: "GitHub" },
                 { icon: FaLinkedin, href: PUBLIC_LINKS.LINKEDIN, label: "LinkedIn" },
-                { icon: FaFacebook, href: PUBLIC_LINKS.FACEBOOK, label: "Facebook" }
-              ].map((social, i) => (
-                <motion.a
-                  key={i}
+                { icon: FaFacebook, href: PUBLIC_LINKS.FACEBOOK, label: "Facebook" },
+              ].map((social) => (
+                <a
+                  key={social.label}
                   href={social.href}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={social.label}
-                  whileHover={{ y: -5, scale: 1.1 }}
-                  className="w-14 h-14 sm:w-16 sm:h-16 glass rounded-[20px] sm:rounded-[24px] flex items-center justify-center text-gray-400 hover:text-white transition-all duration-500 border border-white/5"
-                  title={social.label}
+                  className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#111113] text-zinc-400 transition-colors hover:border-cyan-400/40 hover:text-white"
                 >
-                  <social.icon size={20} className="sm:hidden" />
-                  <social.icon size={24} className="hidden sm:block" />
-                </motion.a>
+                  <social.icon size={17} />
+                </a>
               ))}
             </div>
-          </motion.div>
+          </div>
 
-          {/* Right - Contact Form */}
-          <motion.div
-            initial={{ opacity: 0, x: 40 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8 }}
-            viewport={{ once: true }}
-            className="relative w-full"
-          >
-            <div className="absolute -inset-1 bg-gradient-to-r from-cyan-500 to-purple-600 rounded-[32px] sm:rounded-[50px] blur opacity-10 pointer-events-none" />
-            <div className="relative glass p-8 sm:p-12 lg:p-16 rounded-[32px] sm:rounded-[50px] border border-white/5">
-              
+          {/* Right: Form */}
+          <div className="lg:col-span-7">
+            <SpotlightCard className="p-6 sm:p-8">
               <AnimatePresence mode="wait">
                 {status === "success" && (
                   <motion.div
-                    initial={{ opacity: 0, y: -10 }}
+                    initial={{ opacity: 0, y: -8 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
-                    className="mb-6 p-4 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 flex items-center gap-3 text-sm font-bold"
+                    exit={{ opacity: 0, y: -8 }}
+                    className="mb-5 flex items-center gap-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300"
                   >
-                    <HiCheckCircle size={24} className="shrink-0 text-cyan-400" />
+                    <HiCheckCircle size={18} className="shrink-0" />
                     <span>{responseMessage}</span>
                   </motion.div>
                 )}
                 {status === "error" && (
                   <motion.div
-                    initial={{ opacity: 0, y: -10 }}
+                    initial={{ opacity: 0, y: -8 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
-                    className="mb-6 p-4 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-300 flex items-center gap-3 text-sm font-bold"
+                    exit={{ opacity: 0, y: -8 }}
+                    className="mb-5 flex items-center gap-2.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-300"
                   >
-                    <HiExclamationCircle size={24} className="shrink-0 text-rose-400" />
+                    <HiExclamationCircle size={18} className="shrink-0" />
                     <span>{responseMessage}</span>
                   </motion.div>
                 )}
               </AnimatePresence>
 
-              <form className="space-y-6 sm:space-y-8" onSubmit={handleSubmit} noValidate>
-                {/* Honeypot Spam Prevention Field */}
+              <form onSubmit={handleSubmit} noValidate className="space-y-5">
                 <div className="hidden" aria-hidden="true">
                   <input
                     type="text"
@@ -264,145 +287,130 @@ const Contact = memo(() => {
                   />
                 </div>
 
-                <div className="grid sm:grid-cols-2 gap-6 sm:gap-8">
-                  <div className="space-y-2">
-                    <label htmlFor="contact-name" className="text-[10px] text-gray-500 uppercase tracking-[0.3em] font-black ml-2 block">
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                  <div>
+                    <label
+                      htmlFor="contact-name"
+                      className="mb-1.5 block font-mono text-[10px] uppercase tracking-wider text-zinc-400"
+                    >
                       Name
                     </label>
-                    <input 
+                    <input
                       id="contact-name"
                       name="name"
-                      type="text" 
-                      placeholder="Ibtasam Taha"
+                      type="text"
+                      placeholder="Your name"
                       value={formData.name}
                       onChange={handleChange}
                       aria-invalid={errors.name ? "true" : "false"}
-                      aria-describedby={errors.name ? "name-error" : undefined}
-                      className={`w-full bg-white/5 border rounded-2xl px-6 py-4 text-white focus:outline-none focus:border-cyan-500/50 transition-all font-bold placeholder:text-gray-700 text-sm sm:text-base ${
-                        errors.name ? "border-rose-500/60" : "border-white/10"
-                      }`}
+                      className={inputBase(errors.name)}
                     />
                     {errors.name && (
-                      <p id="name-error" className="text-xs text-rose-400 font-bold ml-2 mt-1">{errors.name}</p>
+                      <p className="mt-1 text-xs text-rose-400">{errors.name}</p>
                     )}
                   </div>
 
-                  <div className="space-y-2">
-                    <label htmlFor="contact-email" className="text-[10px] text-gray-500 uppercase tracking-[0.3em] font-black ml-2 block">
+                  <div>
+                    <label
+                      htmlFor="contact-email"
+                      className="mb-1.5 block font-mono text-[10px] uppercase tracking-wider text-zinc-400"
+                    >
                       Email
                     </label>
-                    <input 
+                    <input
                       id="contact-email"
                       name="email"
-                      type="email" 
-                      placeholder="taha@example.com"
+                      type="email"
+                      placeholder="you@company.com"
                       value={formData.email}
                       onChange={handleChange}
                       aria-invalid={errors.email ? "true" : "false"}
-                      aria-describedby={errors.email ? "email-error" : undefined}
-                      className={`w-full bg-white/5 border rounded-2xl px-6 py-4 text-white focus:outline-none focus:border-cyan-500/50 transition-all font-bold placeholder:text-gray-700 text-sm sm:text-base ${
-                        errors.email ? "border-rose-500/60" : "border-white/10"
-                      }`}
+                      className={inputBase(errors.email)}
                     />
                     {errors.email && (
-                      <p id="email-error" className="text-xs text-rose-400 font-bold ml-2 mt-1">{errors.email}</p>
+                      <p className="mt-1 text-xs text-rose-400">{errors.email}</p>
                     )}
                   </div>
                 </div>
-                
-                <div className="space-y-2">
-                  <label htmlFor="contact-subject" className="text-[10px] text-gray-500 uppercase tracking-[0.3em] font-black ml-2 block">
+
+                <div>
+                  <label
+                    htmlFor="contact-subject"
+                    className="mb-1.5 block font-mono text-[10px] uppercase tracking-wider text-zinc-400"
+                  >
                     Subject
                   </label>
-                  <input 
+                  <input
                     id="contact-subject"
                     name="subject"
-                    type="text" 
-                    placeholder="Project Collaboration"
+                    type="text"
+                    placeholder="Role opportunity or project inquiry"
                     value={formData.subject}
                     onChange={handleChange}
                     aria-invalid={errors.subject ? "true" : "false"}
-                    aria-describedby={errors.subject ? "subject-error" : undefined}
-                    className={`w-full bg-white/5 border rounded-2xl px-6 py-4 text-white focus:outline-none focus:border-cyan-500/50 transition-all font-bold placeholder:text-gray-700 text-sm sm:text-base ${
-                      errors.subject ? "border-rose-500/60" : "border-white/10"
-                    }`}
+                    className={inputBase(errors.subject)}
                   />
                   {errors.subject && (
-                    <p id="subject-error" className="text-xs text-rose-400 font-bold ml-2 mt-1">{errors.subject}</p>
+                    <p className="mt-1 text-xs text-rose-400">{errors.subject}</p>
                   )}
                 </div>
-                
-                <div className="space-y-2">
-                  <label htmlFor="contact-message" className="text-[10px] text-gray-500 uppercase tracking-[0.3em] font-black ml-2 block">
+
+                <div>
+                  <label
+                    htmlFor="contact-message"
+                    className="mb-1.5 block font-mono text-[10px] uppercase tracking-wider text-zinc-400"
+                  >
                     Message
                   </label>
-                  <textarea 
+                  <textarea
                     id="contact-message"
                     name="message"
                     rows={5}
-                    placeholder="Tell me about your amazing project..."
+                    placeholder="Tell me about the role, timeline, or project scope..."
                     value={formData.message}
                     onChange={handleChange}
                     aria-invalid={errors.message ? "true" : "false"}
-                    aria-describedby={errors.message ? "message-error" : undefined}
-                    className={`w-full bg-white/5 border rounded-[24px] px-6 py-5 text-white focus:outline-none focus:border-cyan-500/50 transition-all font-bold placeholder:text-gray-700 resize-none text-sm sm:text-base ${
-                      errors.message ? "border-rose-500/60" : "border-white/10"
-                    }`}
-                  ></textarea>
+                    className={`${inputBase(errors.message)} resize-none`}
+                  />
                   {errors.message && (
-                    <p id="message-error" className="text-xs text-rose-400 font-bold ml-2 mt-1">{errors.message}</p>
+                    <p className="mt-1 text-xs text-rose-400">{errors.message}</p>
                   )}
                 </div>
-                
-                <motion.button
+
+                <button
                   type="submit"
                   disabled={status === "submitting"}
-                  whileHover={status !== "submitting" ? { scale: 1.02 } : {}}
-                  whileTap={status !== "submitting" ? { scale: 0.98 } : {}}
-                  className={`w-full py-5 font-black rounded-2xl flex items-center justify-center gap-3 shadow-2xl transition-all text-sm sm:text-base ${
-                    status === "success"
-                      ? "bg-cyan-400 text-black shadow-[0_0_20px_rgba(6,182,212,0.5)]"
-                      : status === "submitting"
-                      ? "bg-gray-300 text-gray-700 cursor-not-allowed opacity-80"
-                      : "bg-white text-dark btn-shine"
-                  }`}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-zinc-50 py-3.5 text-sm font-semibold text-zinc-950 transition-colors hover:bg-cyan-300 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {status === "submitting" ? (
                     <>
-                      <span className="w-5 h-5 border-2 border-dark border-t-transparent rounded-full animate-spin" />
-                      <span>Sending...</span>
-                    </>
-                  ) : status === "success" ? (
-                    <>
-                      <HiCheckCircle size={22} className="text-black" />
-                      <span>✓ Message Sent</span>
+                      <span className="h-4 w-4 animate-spin rounded-full border-2 border-zinc-950 border-t-transparent" />
+                      Sending...
                     </>
                   ) : (
                     <>
-                      <span>SEND MESSAGE</span>
-                      <FiSend size={20} />
+                      Send Message
+                      <FiSend size={15} />
                     </>
                   )}
-                </motion.button>
+                </button>
 
-                <div className="text-center pt-1">
+                <p className="text-center font-mono text-[11px] text-zinc-500">
+                  Prefer your email client?{" "}
                   <a
-                    href={`mailto:${PUBLIC_LINKS.EMAIL}?subject=${encodeURIComponent("Hiring / Project Inquiry")}`}
-                    className="inline-flex items-center gap-2 text-xs font-bold text-gray-400 hover:text-cyan-400 transition-colors"
+                    href={`mailto:${PUBLIC_LINKS.EMAIL}?subject=${encodeURIComponent(
+                      "Hiring / Project Inquiry"
+                    )}`}
+                    className="text-cyan-400 underline-offset-4 hover:underline"
                   >
-                    <HiOutlineMail size={15} />
-                    <span>Or email me directly at {PUBLIC_LINKS.EMAIL}</span>
+                    Write directly to {PUBLIC_LINKS.EMAIL}
                   </a>
-                </div>
+                </p>
               </form>
-            </div>
-          </motion.div>
+            </SpotlightCard>
+          </div>
         </div>
       </Container>
-      
-      {/* Decorative Orbs */}
-      <div className="absolute top-1/2 right-0 w-[500px] h-[500px] bg-cyan-500/5 rounded-full blur-[150px] -z-10 pointer-events-none" />
-      <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-purple-500/5 rounded-full blur-[150px] -z-10 pointer-events-none" />
     </section>
   );
 });

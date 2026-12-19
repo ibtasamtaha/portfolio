@@ -2,9 +2,9 @@
 
 import { useSyncExternalStore } from "react";
 import { GitHubCalendar } from "react-github-calendar";
-import { motion } from "framer-motion";
-import { FaGithub, FaFire, FaCodeBranch } from "react-icons/fa";
-import { HiOutlineSparkles } from "react-icons/hi2";
+import { FaGithub } from "react-icons/fa";
+import { HiOutlineExternalLink } from "react-icons/hi";
+import SpotlightCard from "./SpotlightCard";
 
 const emptySubscribe = () => () => {};
 
@@ -15,83 +15,60 @@ export default function GithubCalendarWidget({ username = "ibtasamtaha" }) {
     () => false
   );
 
-  // Sleek, high-contrast dark neon cyan theme
-  const explicitTheme = {
-    light: ["#161b22", "#0e4429", "#006d32", "#26a641", "#39d353"],
-    dark: ["#161b22", "#083344", "#0e7490", "#06b6d4", "#22d3ee"]
+  const theme = {
+    light: ["#18181b", "#0e7490", "#0891b2", "#06b6d4", "#22d3ee"],
+    dark: ["#18181b", "#083344", "#0e7490", "#06b6d4", "#22d3ee"],
   };
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 30 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.8 }}
-      viewport={{ once: true }}
-      className="mt-16 md:mt-20 glass p-6 sm:p-10 rounded-[32px] md:rounded-[40px] border border-white/10 relative overflow-hidden max-w-5xl mx-auto shadow-2xl"
-    >
-      {/* Background Decorative Blur Orbs */}
-      <div className="absolute -top-24 -right-24 w-60 h-60 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute -bottom-24 -left-24 w-60 h-60 bg-purple-500/10 rounded-full blur-3xl pointer-events-none" />
-
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 relative z-10 border-b border-white/5 pb-6">
-        <div className="flex items-center gap-3">
-          <div className="p-3 rounded-2xl bg-cyan-500/10 border border-cyan-500/20 text-cyan-400">
-            <FaGithub size={24} />
+    <div className="mx-auto mt-8 max-w-5xl">
+      <SpotlightCard className="p-6 sm:p-7">
+        <div className="mb-6 flex flex-col justify-between gap-4 border-b border-white/8 pb-4 sm:flex-row sm:items-center">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#18181b] text-zinc-100">
+              <FaGithub size={19} />
+            </div>
+            <div>
+              <h3 className="font-display text-lg font-semibold text-white">
+                GitHub Contributions
+              </h3>
+              <p className="font-mono text-xs text-zinc-500">
+                @{username} · Last 12 months
+              </p>
+            </div>
           </div>
-          <div>
-            <h3 className="text-xl sm:text-2xl font-black text-white tracking-tight flex items-center gap-2">
-              GitHub Coding Consistency <HiOutlineSparkles className="text-cyan-400 text-sm" />
-            </h3>
-            <p className="text-gray-400 text-xs sm:text-sm font-medium">
-              Daily contributions & commit activity for <span className="text-cyan-400 font-bold">@{username}</span>
+
+          <a
+            href={`https://github.com/${username}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex w-fit items-center gap-1.5 rounded-lg border border-white/10 bg-[#18181b] px-3 py-1.5 font-mono text-xs text-zinc-300 transition-colors hover:border-cyan-400/40 hover:text-cyan-300"
+          >
+            View Profile
+            <HiOutlineExternalLink size={13} />
+          </a>
+        </div>
+
+        <div className="custom-scrollbar flex min-h-[140px] items-center justify-center overflow-x-auto py-1">
+          {mounted ? (
+            <GitHubCalendar
+              username={username}
+              blockSize={12}
+              blockMargin={4}
+              fontSize={12}
+              colorScheme="dark"
+              theme={theme}
+              labels={{
+                totalCount: "{{count}} contributions in the last year",
+              }}
+            />
+          ) : (
+            <p className="font-mono text-xs text-zinc-500">
+              Loading contribution activity...
             </p>
-          </div>
+          )}
         </div>
-
-        <a
-          href={`https://github.com/${username}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl glass border-white/10 text-xs font-black uppercase tracking-wider text-gray-300 hover:text-white hover:border-cyan-400/50 transition-all self-start sm:self-auto"
-        >
-          <FaCodeBranch className="text-cyan-400" />
-          <span>View GitHub</span>
-        </a>
-      </div>
-
-      {/* Calendar Wrapper with SSR Hydration Safety */}
-      <div className="flex justify-center items-center overflow-x-auto custom-scrollbar py-2 relative z-10 min-h-[150px]">
-        {mounted ? (
-          <GitHubCalendar
-            username={username}
-            blockSize={13}
-            blockMargin={4}
-            fontSize={12}
-            colorScheme="dark"
-            theme={explicitTheme}
-            labels={{
-              totalCount: "{{count}} contributions in the last year",
-            }}
-          />
-        ) : (
-          <div className="w-full h-32 flex items-center justify-center text-cyan-400/70 text-xs font-bold animate-pulse">
-            Loading contribution graph...
-          </div>
-        )}
-      </div>
-
-      {/* Footer / Status */}
-      <div className="mt-8 pt-6 border-t border-white/5 flex flex-wrap items-center justify-between gap-4 text-xs text-gray-400 font-medium relative z-10">
-        <div className="flex items-center gap-2">
-          <FaFire className="text-amber-400" />
-          <span>Continuous Engineering & Production Commit Rigor</span>
-        </div>
-        <div className="flex items-center gap-2 text-cyan-400 font-bold">
-          <span className="w-2 h-2 rounded-full bg-cyan-400 animate-ping" />
-          <span>Active Repository Growth</span>
-        </div>
-      </div>
-    </motion.div>
+      </SpotlightCard>
+    </div>
   );
 }

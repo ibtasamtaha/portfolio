@@ -1,13 +1,10 @@
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
-import About from "@/components/About";
-import Education from "@/components/Education";
-import Skills from "@/components/Skills";
 import TechMarquee from "@/components/TechMarquee";
 import Projects from "@/components/Projects";
-import Process from "@/components/Process";
+import Capabilities from "@/components/Capabilities";
 import Timeline from "@/components/Timeline";
-import Services from "@/components/Services";
+import Process from "@/components/Process";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
 import ScrollProgress from "@/components/ScrollProgress";
@@ -22,19 +19,13 @@ export default function Home() {
       <main className="w-full">
         <Hero />
         <TechMarquee />
-        <About />
-        <SectionDivider />
-        <Education />
-        <SectionDivider />
-        <Skills />
-        <SectionDivider />
         <Projects />
         <SectionDivider />
-        <Process />
+        <Capabilities />
         <SectionDivider />
         <Timeline />
         <SectionDivider />
-        <Services />
+        <Process />
         <SectionDivider />
         <Contact />
       </main>

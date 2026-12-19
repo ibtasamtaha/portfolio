@@ -1,93 +1,84 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { useMemo } from "react";
-import { HiOutlineLightBulb, HiOutlinePencilAlt, HiOutlineCode } from "react-icons/hi";
-import { FaRocket } from "react-icons/fa";
+import {
+  HiOutlineLightBulb,
+  HiOutlineTemplate,
+  HiOutlineCode,
+  HiOutlineCloudUpload,
+} from "react-icons/hi";
 import Container from "./Container";
+import SpotlightCard from "./SpotlightCard";
+
+const steps = [
+  {
+    num: "01",
+    icon: HiOutlineLightBulb,
+    title: "Discover & Architect",
+    desc: "Clarify domain boundaries, tenant isolation, API contracts, and system trade-offs before writing code.",
+  },
+  {
+    num: "02",
+    icon: HiOutlineTemplate,
+    title: "Design & Model Data",
+    desc: "Craft clean UI systems alongside normalized PostgreSQL/Drizzle schemas, indexes, and Zod contracts.",
+  },
+  {
+    num: "03",
+    icon: HiOutlineCode,
+    title: "Build, Test & Integrate AI",
+    desc: "Ship typed Next.js + Node/NestJS services, RAG/LangGraph workflows, and automated Vitest/Supertest checks.",
+  },
+  {
+    num: "04",
+    icon: HiOutlineCloudUpload,
+    title: "Deploy & Optimize",
+    desc: "Containerize with Docker Compose, wire CI/CD via GitHub Actions, tune caching, and monitor production.",
+  },
+];
 
 export default function Process() {
-  const steps = useMemo(() => [
-    {
-      icon: HiOutlineLightBulb,
-      title: "Discovery & Ideation",
-      desc: "Understanding core requirements and brainstorming creative solutions to solve complex problems.",
-      color: "bg-yellow-500/10 text-yellow-500"
-    },
-    {
-      icon: HiOutlinePencilAlt,
-      title: "Strategic Design",
-      desc: "Creating high-fidelity UI designs with a focus on usability, accessibility, and modern aesthetics.",
-      color: "bg-purple-500/10 text-purple-500"
-    },
-    {
-      icon: HiOutlineCode,
-      title: "Clean Development",
-      desc: "Writing modular, performant code using React, Next.js, and best practices in frontend engineering.",
-      color: "bg-cyan-500/10 text-cyan-400"
-    },
-    {
-      icon: FaRocket,
-      title: "Launch & Optimize",
-      desc: "Rigorous testing, performance tuning, and deploying to high-availability production environments.",
-      color: "bg-green-500/10 text-green-500"
-    }
-  ], []);
   return (
-    <section id="process" className="relative overflow-hidden py-20 md:py-28">
+    <section id="process" className="relative py-20 md:py-24">
       <Container>
-        <div className="text-center mb-16 md:mb-24">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-            className="inline-block px-4 py-1.5 glass rounded-full text-yellow-400 text-[10px] uppercase tracking-[0.3em] font-black mb-6"
-          >
-            My Workflow
-          </motion.div>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black mb-6 leading-tight">
-            Project <span className="text-gradient">Process</span>
+        <div className="mb-12 max-w-2xl">
+          <p className="eyebrow mb-3">04 // Process</p>
+          <h2 className="font-display text-3xl font-bold tracking-tight text-zinc-50 sm:text-4xl">
+            How I <span className="text-gradient">Build Software</span>
           </h2>
-          <p className="text-gray-400 text-base md:text-lg leading-7 max-w-2xl mx-auto font-medium">
-            I follow a structured methodology to transform ideas into exceptional 
-            digital products that deliver results.
+          <p className="mt-3 text-base leading-relaxed text-zinc-400">
+            A pragmatic, engineering-first workflow from requirement scoping to containerized
+            deployment.
           </p>
         </div>
 
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4 relative">
-          {/* Connector Line (Desktop) */}
-          <div className="hidden lg:block absolute top-[100px] left-0 w-full h-px bg-gradient-to-r from-transparent via-white/10 to-transparent -z-10" />
-          
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {steps.map((step, i) => (
             <motion.div
-              key={i}
-              initial={{ opacity: 0, y: 50, scale: 0.9 }}
-              whileInView={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ duration: 0.6, delay: i * 0.15, type: "spring", bounce: 0.4 }}
-              viewport={{ once: true, margin: "-50px" }}
-              className="flex flex-col items-center text-center group will-change-transform"
+              key={step.num}
+              initial={{ opacity: 0, y: 14 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: "some" }}
+              transition={{ duration: 0.3, delay: i * 0.05, ease: [0.22, 1, 0.36, 1] }}
             >
-              <div className={`w-32 h-32 rounded-[40px] ${step.color} flex items-center justify-center mb-8 transition-all duration-700 group-hover:scale-110 group-hover:rotate-[360deg] shadow-2xl border border-white/5 relative will-change-transform`}>
-                <step.icon size={48} />
-                {/* Step Number */}
-                <div className="absolute -top-3 -right-3 w-10 h-10 rounded-full glass border border-white/10 flex items-center justify-center text-xs font-black text-white shadow-xl">
-                  0{i + 1}
+              <SpotlightCard className="flex h-full flex-col justify-between p-5">
+                <div>
+                  <div className="flex items-center justify-between">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#18181b] text-cyan-400">
+                      <step.icon size={20} />
+                    </div>
+                    <span className="font-mono text-xs font-medium text-zinc-600">
+                      {step.num}
+                    </span>
+                  </div>
+                  <h3 className="mt-5 font-display text-lg font-semibold text-white">
+                    {step.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-zinc-400">
+                    {step.desc}
+                  </p>
                 </div>
-              </div>
-              <h3 className="text-xl font-black text-white mb-4 tracking-tight">{step.title}</h3>
-              <p className="text-gray-500 text-base md:text-lg leading-7 font-medium px-4">{step.desc}</p>
-              
-              {/* Progress Indicator */}
-              <div className="mt-8 w-full px-8 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
-                <div className="h-1 bg-white/5 rounded-full overflow-hidden">
-                  <motion.div
-                    initial={{ width: 0 }}
-                    whileInView={{ width: "100%" }}
-                    transition={{ duration: 1.5, delay: 0.5 }}
-                    className="h-full bg-gradient-to-r from-cyan-500 to-purple-600"
-                  />
-                </div>
-              </div>
+              </SpotlightCard>
             </motion.div>
           ))}
         </div>
@@ -95,4 +86,3 @@ export default function Process() {
     </section>
   );
 }
-

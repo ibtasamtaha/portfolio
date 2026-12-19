@@ -1,105 +1,55 @@
 "use client";
 
-import { motion, AnimatePresence, useScroll, useTransform, useSpring, useReducedMotion } from "framer-motion";
-import { useRef, useMemo, useState, useEffect } from "react";
+import { useRef, useMemo, useState, useEffect, useSyncExternalStore } from "react";
+import {
+  motion,
+  useScroll,
+  useTransform,
+  useSpring,
+  useReducedMotion,
+} from "framer-motion";
+import { FaPaperPlane } from "react-icons/fa";
+import { HiOutlineAcademicCap } from "react-icons/hi";
 import Container from "./Container";
+import SpotlightCard from "./SpotlightCard";
 import GithubCalendarWidget from "./GithubCalendarWidget";
-import { 
-  HiOutlineChevronDown, 
-  HiOutlineChevronUp, 
-  HiOutlineSparkles,
-  HiOutlineCodeBracket,
-  HiOutlineCheckCircle,
-  HiOutlineClock,
-  HiOutlineCpuChip,
-  HiOutlineLightBulb
-} from "react-icons/hi2";
+import { profile } from "@/data/profile";
+
+const emptySubscribe = () => () => {};
 
 export default function Timeline() {
   const shouldReduceMotion = useReducedMotion();
-  const [expandedIndex, setExpandedIndex] = useState(null);
-
-  const toggleExpand = (idx) => {
-    setExpandedIndex(prev => (prev === idx ? null : idx));
-  };
-
-  const timelineEvents = useMemo(() => [
-    {
-      year: "2022",
-      bgYear: "2022",
-      title: "Web Foundations",
-      phase: "FOUNDATION",
-      status: "COMPLETED",
-      statusType: "completed",
-      chips: ["HTML", "CSS", "Responsive"],
-      desc: "Started my development journey by learning how websites are structured and styled, building a strong foundation in HTML, CSS and responsive design."
-    },
-    {
-      year: "2023",
-      bgYear: "2023",
-      title: "JavaScript & Interactive Development",
-      phase: "FOUNDATION",
-      status: "COMPLETED",
-      statusType: "completed",
-      chips: ["JavaScript", "DOM", "Logic"],
-      desc: "Moved beyond static websites and started learning JavaScript, programming logic, DOM manipulation and interactive web development."
-    },
-    {
-      year: "2024",
-      bgYear: "2024",
-      title: "Modern Frontend Development",
-      phase: "FRONTEND",
-      status: "COMPLETED",
-      statusType: "completed",
-      chips: ["React", "Next.js", "Tailwind", "UI"],
-      desc: "Started building modern and responsive interfaces using React and Next.js while improving component architecture and UI development."
-    },
-    {
-      year: "2025",
-      bgYear: "2025",
-      title: "Backend & Full Stack",
-      phase: "FULL STACK",
-      status: "COMPLETED",
-      statusType: "completed",
-      chips: ["Node.js", "Express", "MongoDB", "REST API"],
-      desc: "Expanded beyond frontend development into backend systems, APIs, authentication and databases, moving toward complete full-stack application development."
-    },
-    {
-      year: "2026 — Present",
-      bgYear: "2026+",
-      title: "Enterprise & AI-Powered Engineering",
-      phase: "ENTERPRISE",
-      status: "CURRENT",
-      statusType: "current",
-      chips: ["TypeScript", "PostgreSQL", "LangChain", "NestJS", "Microservices"],
-      desc: "Transitioning into enterprise architecture and AI agent integration through rigorous self-study. Focused on building highly scalable backends, microservices, and multi-tenant SaaS platforms using TypeScript, PostgreSQL, and LangChain."
-    }
-  ], []);
-
-  const phases = useMemo(() => ["FOUNDATION", "FRONTEND", "FULL STACK", "ENTERPRISE"], []);
-
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
   const containerRef = useRef(null);
+
+  const phases = useMemo(
+    () => ["FOUNDATION", "FRONTEND", "FULL STACK", "SAAS & AI"],
+    []
+  );
+
   const { scrollYProgress } = useScroll({
     target: containerRef,
-    offset: ["start 65%", "end 75%"]
+    offset: ["start 65%", "end 70%"],
   });
 
-  const scaleY = useSpring(scrollYProgress, {
-    stiffness: 100,
-    damping: 30,
-    restDelta: 0.001
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 120,
+    damping: 28,
+    restDelta: 0.001,
   });
 
-  const indicatorY = useTransform(scrollYProgress, [0, 1], ["0%", "100%"]);
-
-  // Phase tracker — 4 phases now that timeline is consolidated
+  const indicatorTop = useTransform(smoothProgress, [0, 1], ["2%", "98%"]);
   const activePhaseIndex = useTransform(
     scrollYProgress,
-    [0, 0.33, 0.66, 1],
+    [0, 0.3, 0.62, 1],
     [0, 1, 2, 3]
   );
 
-  const [currentPhase, setCurrentPhase] = useState("FULL STACK");
+  const [currentPhase, setCurrentPhase] = useState("FOUNDATION");
 
   useEffect(() => {
     return activePhaseIndex.on("change", (latest) => {
@@ -109,288 +59,186 @@ export default function Timeline() {
   }, [activePhaseIndex, phases]);
 
   return (
-    <section id="journey" ref={containerRef} className="relative overflow-hidden py-20 md:py-28">
-      {/* Background Decorative Blur Orbs */}
-      <div className="absolute top-1/4 left-0 w-96 h-96 bg-cyan-500/5 blur-[160px] pointer-events-none -z-10" />
-      <div className="absolute bottom-1/4 right-0 w-96 h-96 bg-purple-500/5 blur-[160px] pointer-events-none -z-10" />
-
+    <section id="journey" className="relative py-20 md:py-28">
       <Container>
         {/* Header */}
-        <div className="text-center mb-16 md:mb-20">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-            className="inline-block px-4 py-1.5 glass rounded-full text-cyan-400 text-[10px] uppercase tracking-[0.3em] font-black mb-6"
-          >
-            My Story
-          </motion.div>
+        <div className="mb-12 flex flex-col gap-6 md:mb-16 md:flex-row md:items-end md:justify-between">
+          <div className="max-w-2xl">
+            <p className="eyebrow mb-3">03 // Journey &amp; Education</p>
+            <h2 className="font-display text-3xl font-bold tracking-tight text-zinc-50 sm:text-4xl lg:text-[2.75rem]">
+              Developer <span className="text-gradient">Timeline</span>
+            </h2>
+            <p className="mt-3 text-base leading-relaxed text-zinc-400">
+              From web fundamentals to shipping full-stack applications, multi-tenant SaaS
+              architectures, and applied AI workflows.
+            </p>
+          </div>
 
-          <motion.h2 
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-3xl sm:text-4xl lg:text-5xl font-black mb-6 leading-tight tracking-tight"
-          >
-            Developer <span className="text-gradient">Journey</span>
-          </motion.h2>
-
-          <motion.p 
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.1 }}
-            className="text-gray-400 text-base md:text-lg leading-relaxed max-w-2xl mx-auto font-medium mb-10"
-          >
-            From learning the foundations of the web to building full-stack applications — with software development and AI as the next chapters.
-          </motion.p>
-
-          {/* Dynamic Phase Indicator Bar */}
-          <motion.div
-            initial={{ opacity: 0, y: 15 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.2 }}
-            className="inline-flex flex-wrap items-center justify-center gap-2 sm:gap-3 p-2 rounded-2xl sm:rounded-full glass border border-white/5 max-w-3xl mx-auto"
-          >
+          <div className="inline-flex w-fit flex-wrap items-center gap-1.5 rounded-xl border border-white/8 bg-[#111113] p-1.5">
             {phases.map((ph, idx) => {
               const isActive = currentPhase === ph;
               return (
-                <div key={ph} className="flex items-center gap-2 sm:gap-3">
-                  <span className={`px-3.5 py-1.5 rounded-full text-[10px] sm:text-xs font-black uppercase tracking-wider transition-all duration-300 ${
-                    isActive 
-                      ? "bg-cyan-400 text-black shadow-[0_0_15px_rgba(6,182,212,0.6)] scale-105" 
-                      : "text-gray-400 bg-white/5 hover:text-white"
-                  }`}>
+                <div key={ph} className="flex items-center gap-1.5">
+                  <span
+                    className={`rounded-lg px-2.5 py-1 font-mono text-[10px] font-medium tracking-wider transition-colors ${
+                      isActive
+                        ? "bg-cyan-400/15 text-cyan-300 ring-1 ring-cyan-400/35"
+                        : "text-zinc-500"
+                    }`}
+                  >
                     {ph}
                   </span>
                   {idx < phases.length - 1 && (
-                    <span className="text-gray-600 font-bold text-xs">→</span>
+                    <span className="font-mono text-[10px] text-zinc-700">→</span>
                   )}
-                </div>
-              );
-            })}
-          </motion.div>
-        </div>
-
-        {/* Timeline Path Container */}
-        <div className="relative max-w-6xl mx-auto">
-          {/* Vertical Base Line */}
-          <div className="absolute left-6 md:left-1/2 top-0 h-full w-[2px] bg-white/10 -translate-x-1/2" />
-          
-          {/* Glowing Animated Progress Line */}
-          <motion.div 
-            style={{ scaleY: shouldReduceMotion ? 1 : scaleY }}
-            className="absolute left-6 md:left-1/2 top-0 h-full w-[2px] bg-gradient-to-b from-cyan-500 via-purple-500 to-cyan-400 -translate-x-1/2 origin-top shadow-[0_0_15px_rgba(6,182,212,0.6)]"
-          />
-
-          {/* Pure Glowing Energy Core Orb (Replacing Rocket Icon) */}
-          {!shouldReduceMotion && (
-            <motion.div
-              style={{ top: indicatorY }}
-              className="absolute left-6 md:left-1/2 w-6 h-6 -translate-x-1/2 z-30 flex items-center justify-center pointer-events-none will-change-[top]"
-            >
-              <div className="relative flex items-center justify-center">
-                <div className="absolute w-8 h-8 bg-cyan-400/60 blur-lg rounded-full animate-pulse" />
-                <div className="w-4 h-4 rounded-full bg-cyan-400 border-2 border-white shadow-[0_0_20px_rgba(6,182,212,1)]" />
-              </div>
-            </motion.div>
-          )}
-
-          {/* Timeline Events List */}
-          <div className="space-y-16 md:space-y-24">
-            {timelineEvents.map((event, i) => {
-              const isEven = i % 2 === 0;
-              const isExpanded = expandedIndex === i;
-
-              return (
-                <div
-                  key={event.year}
-                  className={`relative flex flex-col md:flex-row items-start md:items-center ${
-                    isEven ? "md:flex-row-reverse" : ""
-                  }`}
-                >
-                  {/* Timeline Node Icon/Dot */}
-                  <div className="absolute left-6 md:left-1/2 -translate-x-1/2 z-20 mt-6 md:mt-0">
-                    {event.statusType === "current" ? (
-                      <div className="relative flex items-center justify-center">
-                        <div className="absolute w-8 h-8 rounded-full bg-cyan-500/30 blur-md animate-ping" />
-                        <div className="w-6 h-6 rounded-full bg-cyan-400 border-2 border-white shadow-[0_0_20px_rgba(6,182,212,1)] flex items-center justify-center">
-                          <HiOutlineSparkles className="text-black text-[10px]" />
-                        </div>
-                      </div>
-                    ) : event.statusType === "future" ? (
-                      <div className="w-6 h-6 rounded-full bg-dark border-2 border-purple-400/80 shadow-[0_0_15px_rgba(168,85,247,0.6)] flex items-center justify-center">
-                        <HiOutlineCpuChip className="text-purple-300 text-xs" />
-                      </div>
-                    ) : event.statusType === "planned" ? (
-                      <div className="w-5 h-5 rounded-full bg-dark border-2 border-purple-500/60 shadow-[0_0_10px_rgba(168,85,247,0.4)] flex items-center justify-center">
-                        <HiOutlineCodeBracket className="text-purple-400 text-[10px]" />
-                      </div>
-                    ) : (
-                      <div className="w-4 h-4 rounded-full bg-dark border-2 border-cyan-400 shadow-[0_0_10px_rgba(6,182,212,0.4)] flex items-center justify-center">
-                        <HiOutlineCheckCircle className="text-cyan-400 text-[9px]" />
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Main Content Card with Active Focus */}
-                  <motion.div 
-                    initial={{ opacity: 0, x: isEven ? 40 : -40, y: 20 }}
-                    whileInView={{ opacity: 1, x: 0, y: 0 }}
-                    transition={{ duration: 0.6, delay: 0.1, ease: "easeOut" }}
-                    viewport={{ once: true, margin: "-60px" }}
-                    whileHover={{ scale: 1.015 }}
-                    className={`w-full md:w-1/2 ${
-                      isEven ? "md:pl-16 pl-14" : "md:pr-16 pl-14 md:text-right"
-                    }`}
-                  >
-                    <div className={`p-6 sm:p-8 rounded-[32px] transition-all duration-500 relative overflow-hidden group ${
-                      event.statusType === "current"
-                        ? "glass border border-cyan-500/50 bg-cyan-950/20 shadow-[0_10px_35px_-10px_rgba(6,182,212,0.25)]"
-                        : event.statusType === "future"
-                        ? "glass border border-purple-500/30 bg-gradient-to-br from-purple-950/20 via-dark/90 to-cyan-950/20 shadow-[0_10px_35px_-10px_rgba(168,85,247,0.2)]"
-                        : event.statusType === "planned"
-                        ? "glass border border-dashed border-purple-500/30 bg-purple-950/10 hover:border-purple-400/50"
-                        : "glass border border-white/5 hover:border-white/20 shadow-xl"
-                    }`}>
-
-                      {/* Subtle Neural Network Dot & Line Pattern for Future AI Card */}
-                      {event.statusType === "future" && (
-                        <div className="absolute inset-0 opacity-15 bg-[radial-gradient(#a855f7_1px,transparent_1px)] [background-size:16px_16px] pointer-events-none" />
-                      )}
-
-                      {/* Status Badge & Year Row */}
-                      <div className={`flex flex-wrap items-center gap-3 mb-4 ${isEven ? "md:justify-start" : "md:justify-end"} justify-start`}>
-                        <span className="text-cyan-400 font-black text-xs uppercase tracking-[0.25em]">
-                          {event.year}
-                        </span>
-
-                        {event.statusType === "current" ? (
-                          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-400 text-black font-black text-[10px] uppercase tracking-wider shadow-[0_0_15px_rgba(6,182,212,0.6)] animate-pulse">
-                            <span className="w-1.5 h-1.5 rounded-full bg-black animate-ping" />
-                            {event.status}
-                          </span>
-                        ) : event.statusType === "future" ? (
-                          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-purple-500/20 to-cyan-500/20 text-purple-300 border border-purple-500/40 text-[10px] font-black uppercase tracking-wider shadow-[0_0_12px_rgba(168,85,247,0.3)]">
-                            <HiOutlineSparkles className="text-cyan-400 text-xs" />
-                            {event.status}
-                          </span>
-                        ) : event.statusType === "planned" ? (
-                          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-500/10 text-purple-300 border border-purple-400/40 text-[10px] font-bold uppercase tracking-wider">
-                            <HiOutlineClock className="text-purple-400 text-xs" />
-                            {event.status}
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 text-[10px] font-bold uppercase tracking-wider">
-                            <HiOutlineCheckCircle className="text-xs" />
-                            {event.status}
-                          </span>
-                        )}
-                      </div>
-
-                      {/* Card Title */}
-                      <h3 className="text-2xl sm:text-3xl font-black text-white mb-3 tracking-tight group-hover:text-cyan-400 transition-colors relative z-10">
-                        {event.title}
-                      </h3>
-
-                      {/* Description */}
-                      <p className="text-gray-400 text-sm sm:text-base leading-relaxed font-medium mb-6 relative z-10">
-                        {event.desc}
-                      </p>
-
-                      {/* Compact Technology Chips with Staggered Visual Entrance */}
-                      <div className={`flex flex-wrap gap-2 mb-4 ${isEven ? "md:justify-start" : "md:justify-end"} justify-start relative z-10`}>
-                        {event.chips.map((chip, chipIdx) => (
-                          <motion.span
-                            key={chip}
-                            initial={{ opacity: 0, scale: 0.8 }}
-                            whileInView={{ opacity: 1, scale: 1 }}
-                            transition={{ delay: 0.15 + chipIdx * 0.03 }}
-                            viewport={{ once: true }}
-                            whileHover={{ y: -2, scale: 1.05 }}
-                            className={`px-3 py-1 rounded-xl text-xs font-bold transition-all duration-300 border ${
-                              chip === "DineSpot"
-                                ? "bg-cyan-500/20 text-cyan-300 border-cyan-400/50 shadow-[0_0_10px_rgba(6,182,212,0.3)] font-black"
-                                : event.statusType === "future"
-                                ? "bg-purple-500/10 text-purple-200 border-purple-500/30 hover:border-purple-400"
-                                : "bg-white/[0.04] text-gray-300 border-white/10 hover:border-cyan-500/40 hover:text-white"
-                            }`}
-                          >
-                            {chip}
-                          </motion.span>
-                        ))}
-                      </div>
-
-                      {/* Interactive Expandable Detailed Roadmap */}
-                      {event.roadmap && (
-                        <div className="mt-4 pt-4 border-t border-white/5 relative z-10">
-                          <button
-                            onClick={() => toggleExpand(i)}
-                            aria-expanded={isExpanded}
-                            className={`inline-flex items-center gap-2 text-xs font-black uppercase tracking-wider py-2 px-4 rounded-xl transition-all ${
-                              isExpanded 
-                                ? "bg-purple-500/20 text-purple-300 border border-purple-500/40" 
-                                : "glass text-gray-300 hover:text-white hover:border-purple-500/30"
-                            }`}
-                          >
-                            <span>{isExpanded ? "Hide Roadmap" : "Explore Roadmap"}</span>
-                            {isExpanded ? <HiOutlineChevronUp size={16} /> : <HiOutlineChevronDown size={16} />}
-                          </button>
-
-                          <AnimatePresence>
-                            {isExpanded && (
-                              <motion.div
-                                initial={{ opacity: 0, height: 0 }}
-                                animate={{ opacity: 1, height: "auto" }}
-                                exit={{ opacity: 0, height: 0 }}
-                                transition={{ duration: 0.4, ease: "easeInOut" }}
-                                className="overflow-hidden mt-4 text-left space-y-4"
-                              >
-                                {event.roadmap.map((section) => (
-                                  <div key={section.category} className="p-4 rounded-2xl bg-white/[0.03] border border-white/5">
-                                    <h4 className="text-xs font-black uppercase tracking-wider text-purple-300 mb-2 flex items-center gap-2">
-                                      <HiOutlineLightBulb className="text-cyan-400" />
-                                      {section.category}
-                                    </h4>
-                                    <div className="flex flex-wrap gap-1.5">
-                                      {section.items.map((item) => (
-                                        <span key={item} className="px-2.5 py-0.5 rounded-lg bg-white/5 border border-white/5 text-[11px] font-medium text-gray-400">
-                                          {item}
-                                        </span>
-                                      ))}
-                                    </div>
-                                  </div>
-                                ))}
-                              </motion.div>
-                            )}
-                          </AnimatePresence>
-                        </div>
-                      )}
-                    </div>
-                  </motion.div>
-
-                  {/* Large Low-Opacity Background Typography */}
-                  <div className={`hidden md:block w-1/2 ${
-                    isEven ? "pr-16 text-right" : "pl-16 text-left"
-                  }`}>
-                    <motion.span 
-                      initial={{ opacity: 0, scale: 0.9 }}
-                      whileInView={{ opacity: 1, scale: 1 }}
-                      viewport={{ once: true }}
-                      transition={{ duration: 0.8 }}
-                      className="text-white/[0.04] text-8xl lg:text-9xl font-black select-none pointer-events-none inline-block tracking-tighter"
-                    >
-                      {event.bgYear}
-                    </motion.span>
-                  </div>
                 </div>
               );
             })}
           </div>
         </div>
 
-        {/* GitHub Contribution Graph Widget */}
+        {/* Vertical Timeline with Restored Paper Plane Scroll Indicator */}
+        <div ref={containerRef} className="relative mx-auto max-w-5xl">
+          {/* Base rail */}
+          <div
+            aria-hidden="true"
+            className="absolute bottom-0 left-5 top-0 w-px -translate-x-1/2 bg-white/10 md:left-1/2"
+          />
+
+          {/* Progress rail */}
+          <motion.div
+            aria-hidden="true"
+            style={{ scaleY: mounted && shouldReduceMotion ? 1 : smoothProgress }}
+            className="absolute bottom-0 left-5 top-0 w-[2px] -translate-x-1/2 origin-top bg-gradient-to-b from-cyan-400/40 via-cyan-400 to-cyan-300 md:left-1/2"
+          />
+
+          {/* Restored Scrolling Paper Plane Icon (always visible, respects reduced motion) */}
+          <motion.div
+            aria-hidden="true"
+            style={{ top: mounted && shouldReduceMotion ? "98%" : indicatorTop }}
+            className="pointer-events-none absolute left-5 z-30 -translate-x-1/2 -translate-y-1/2 md:left-1/2"
+          >
+            <div className="flex h-9 w-9 items-center justify-center rounded-full border border-cyan-400/60 bg-[#09090b] text-cyan-300 shadow-[0_0_24px_rgba(34,211,238,0.5)]">
+              <FaPaperPlane size={14} className="translate-y-[1px] rotate-[135deg]" />
+            </div>
+          </motion.div>
+
+          <div className="space-y-8 md:space-y-10">
+            {profile.timeline.map((event, idx) => {
+              const isRight = idx % 2 === 0;
+              const isCurrent = event.status === "CURRENT";
+
+              return (
+                <div
+                  key={event.year}
+                  className={`relative flex items-start md:items-center ${
+                    isRight ? "md:flex-row-reverse" : "md:flex-row"
+                  }`}
+                >
+                  {/* Node dot */}
+                  <div
+                    aria-hidden="true"
+                    className={`absolute left-5 top-6 z-20 h-3 w-3 -translate-x-1/2 rounded-full border-2 md:left-1/2 md:top-1/2 md:-translate-y-1/2 ${
+                      isCurrent
+                        ? "border-cyan-200 bg-cyan-400 shadow-[0_0_12px_rgba(34,211,238,0.8)]"
+                        : "border-zinc-500 bg-[#09090b]"
+                    }`}
+                  />
+
+                  <motion.div
+                    initial={{ opacity: 0, y: 16 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: "some" }}
+                    transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                    className={`w-full pl-12 md:w-1/2 ${
+                      isRight ? "md:pl-12 md:pr-0" : "md:pl-0 md:pr-12 md:text-right"
+                    }`}
+                  >
+                    <SpotlightCard
+                      className={`p-5 sm:p-6 ${
+                        isCurrent ? "border-cyan-400/30 bg-[#111518]" : ""
+                      }`}
+                    >
+                      <div
+                        className={`mb-2.5 flex flex-wrap items-center gap-2 ${
+                          isRight ? "md:justify-start" : "md:justify-end"
+                        }`}
+                      >
+                        <span className="font-mono text-xs font-medium text-cyan-400">
+                          {event.year}
+                        </span>
+                        <span
+                          className={`rounded-md px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider ${
+                            isCurrent
+                              ? "border border-emerald-400/30 bg-emerald-500/15 text-emerald-300"
+                              : "border border-white/8 bg-white/[0.03] text-zinc-500"
+                          }`}
+                        >
+                          {event.status}
+                        </span>
+                      </div>
+
+                      <h3 className="font-display text-xl font-bold tracking-tight text-white">
+                        {event.title}
+                      </h3>
+                      <p className="mt-2 text-sm leading-relaxed text-zinc-400">
+                        {event.desc}
+                      </p>
+
+                      <div
+                        className={`mt-4 flex flex-wrap gap-1.5 ${
+                          isRight ? "md:justify-start" : "md:justify-end"
+                        }`}
+                      >
+                        {event.chips.map((chip) => (
+                          <span
+                            key={chip}
+                            className="rounded-md border border-white/8 bg-white/[0.03] px-2 py-0.5 font-mono text-[11px] text-zinc-300"
+                          >
+                            {chip}
+                          </span>
+                        ))}
+                      </div>
+                    </SpotlightCard>
+                  </motion.div>
+
+                  <div className="hidden md:block md:w-1/2" />
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Inline Education Strip */}
+        <div className="mx-auto mt-14 grid max-w-5xl grid-cols-1 gap-4 md:grid-cols-2">
+          {profile.education.map((edu) => (
+            <SpotlightCard key={edu.title} className="p-5">
+              <div className="flex items-start gap-4">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#18181b] text-cyan-400">
+                  <HiOutlineAcademicCap size={20} />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
+                      {edu.period}
+                    </span>
+                    <span className="rounded-md border border-white/8 bg-white/[0.03] px-2 py-0.5 font-mono text-[10px] text-cyan-300">
+                      {edu.status}
+                    </span>
+                  </div>
+                  <h3 className="mt-1 font-display text-base font-semibold text-zinc-100">
+                    {edu.title}
+                  </h3>
+                  <p className="mt-1 text-xs leading-relaxed text-zinc-400">
+                    {edu.institution}
+                  </p>
+                </div>
+              </div>
+            </SpotlightCard>
+          ))}
+        </div>
+
+        {/* GitHub Activity */}
         <GithubCalendarWidget username="ibtasamtaha" />
       </Container>
     </section>
