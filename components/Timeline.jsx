@@ -391,7 +391,7 @@ export default function Timeline() {
         </div>
 
         {/* GitHub Contribution Graph Widget */}
-        <GithubCalendarWidget username="Tahaimage8" />
+        <GithubCalendarWidget username="ibtasamtaha" />
       </Container>
     </section>
   );

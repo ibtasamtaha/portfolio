@@ -8,7 +8,7 @@ import { HiOutlineSparkles } from "react-icons/hi2";
 
 const emptySubscribe = () => () => {};
 
-export default function GithubCalendarWidget({ username = "Tahaimage8" }) {
+export default function GithubCalendarWidget({ username = "ibtasamtaha" }) {
   const mounted = useSyncExternalStore(
     emptySubscribe,
     () => true,

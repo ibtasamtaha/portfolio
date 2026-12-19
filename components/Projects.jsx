@@ -38,8 +38,8 @@ export default function Projects() {
         "MongoDB",
         "Better Auth",
       ],
-      github: "https://github.com/Tahaimage8/DineSpot-client",
-      githubBackend: "https://github.com/Tahaimage8/DineSpot-server",
+      github: "https://github.com/ibtasamtaha/DineSpot-client",
+      githubBackend: "https://github.com/ibtasamtaha/DineSpot-server",
       live: "https://dine-spot-client-chi.vercel.app",
       image: "/projects/dinesport.png",
       caseStudy: {
@@ -80,7 +80,7 @@ export default function Projects() {
         "Better Auth",
         "Stripe"
       ],
-      github: "https://github.com/Tahaimage8/Rolebix-client-side",
+      github: "https://github.com/ibtasamtaha/Rolebix-client-side",
       live: "https://rolebix-client-side.vercel.app/",
       image: "/projects/rolebix.png",
       caseStudy: {
@@ -98,7 +98,7 @@ export default function Projects() {
       badge: "Blood Donation Platform",
       description: "A full-stack blood donation platform connecting donors, volunteers, and administrators to streamline blood request fulfillment and fundraising.",
       tech: ["Full Stack", "Stripe", "MongoDB", "Next.js", "Better-Auth"],
-      github: "https://github.com/Tahaimage8/raktanex-client",
+      github: "https://github.com/ibtasamtaha/raktanex-client",
       live: "https://raktanex-client.vercel.app/",
       image: "/projects/raktanex.png",
       caseStudy: {
@@ -116,7 +116,7 @@ export default function Projects() {
       badge: "Venue Booking Platform",
       description: "Full-stack sports facility booking platform where users explore venue time slots and facility owners manage venues.",
       tech: ["Full Stack", "Next.js", "MongoDB", "Booking System"],
-      github: "https://github.com/Tahaimage8/sportnest-client",
+      github: "https://github.com/ibtasamtaha/sportnest-client",
       live: "https://sportnest-client-psi.vercel.app/",
       image: "/projects/sportnest.png"
     },
@@ -126,7 +126,7 @@ export default function Projects() {
       badge: "Learning Management System",
       description: "Comprehensive Online Learning Management System with course categorization, enrollment tracking, and student dashboards.",
       tech: ["React", "Better-Auth", "Tailwind", "DaisyUI"],
-      github: "https://github.com/tahaimage8/skill-sphere",
+      github: "https://github.com/ibtasamtaha/skill-sphere",
       live: "https://skillsphere-ibtesam.vercel.app/",
       image: "/projects/skillsphere.png"
     },
@@ -136,7 +136,7 @@ export default function Projects() {
       badge: "AI Art Generation UI",
       description: "AI-powered Art Generation platform featuring clean prompt processing UI and high-end gallery display.",
       tech: ["React", "Next.js", "AI Integration", "Framer Motion"],
-      github: "https://github.com/tahaimage8/artiva-art-gallery",
+      github: "https://github.com/ibtasamtaha/artiva-art-gallery",
       live: "https://artiva-ai.vercel.app/",
       image: "/projects/artiva.png"
     }
@@ -150,7 +150,7 @@ export default function Projects() {
     //   badge: "Enterprise AI Platform",
     //   description: "A production-grade, multi-tenant SaaS platform powered by AI agents. Built on a NestJS microservices architecture with PostgreSQL, LangChain-driven RAG pipelines, and a Next.js frontend — designed to serve enterprise teams at scale.",
     //   tech: ["NestJS", "PostgreSQL", "LangChain", "Next.js", "Multi-tenant"],
-    //   github: "https://github.com/Tahaimage8/",
+    //   github: "https://github.com/ibtasamtaha/",
     //   live: "",
     //   image: "/projects/ai-saas-flagship.png",
     //   caseStudy: {
