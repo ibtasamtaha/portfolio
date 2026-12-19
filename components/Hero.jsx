@@ -1,188 +1,202 @@
 "use client";
 
-import { memo } from "react";
-import { motion } from "framer-motion";
-import { HiArrowRight, HiOutlineCode, HiOutlineDeviceMobile } from "react-icons/hi";
-import { FiLayout } from "react-icons/fi";
-import Image from "next/image";
 import { useState } from "react";
+import { motion } from "framer-motion";
+import Image from "next/image";
+import { HiArrowRight, HiOutlineCheck, HiOutlineDuplicate } from "react-icons/hi";
+import { FaGithub } from "react-icons/fa";
 import Container from "./Container";
+import { profile } from "@/data/profile";
+import { PUBLIC_LINKS } from "@/lib/constants";
 
-const Hero = memo(() => {
+const fadeUp = {
+  hidden: { opacity: 0, y: 16 },
+  visible: (delay = 0) => ({
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.45, delay, ease: [0.22, 1, 0.36, 1] },
+  }),
+};
+
+export default function Hero() {
   const [imageError, setImageError] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(PUBLIC_LINKS.EMAIL);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      window.location.href = `mailto:${PUBLIC_LINKS.EMAIL}`;
+    }
+  };
 
   return (
-    <section id="home" className="relative overflow-hidden py-20 md:py-28">
-      {/* Background Orbs */}
-      <motion.div
-        animate={{ y: [0, -40, 0], scale: [1, 1.1, 1] }}
-        transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
-        className="absolute top-1/4 -left-20 w-96 h-96 bg-cyan-500/20 rounded-full blur-[120px] pointer-events-none will-change-transform"
-      />
-      <motion.div
-        animate={{ y: [0, 40, 0], scale: [1, 1.2, 1] }}
-        transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
-        className="absolute bottom-1/4 -right-20 w-[400px] h-[400px] bg-purple-500/20 rounded-full blur-[120px] pointer-events-none will-change-transform"
-      />
-
-      <Container className="relative z-10 w-full">
-        <div className="grid grid-cols-1 lg:grid-cols-2 items-center gap-12 min-h-screen">
-
+    <section
+      id="home"
+      className="relative flex min-h-[calc(100vh-4rem)] items-center pt-28 pb-16 md:pt-32 md:pb-24"
+    >
+      <Container>
+        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
           {/* Left Content */}
-          <motion.div
-            initial="hidden"
-            animate="visible"
-            variants={{
-              hidden: { opacity: 0 },
-              visible: {
-                opacity: 1,
-                transition: { staggerChildren: 0.15, delayChildren: 0.1 }
-              }
-            }}
-            className="text-center lg:text-left order-1 will-change-[opacity,transform]"
-          >
+          <div className="lg:col-span-7">
             <motion.div
-              variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }}
-              transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass border-white/10 mb-8 will-change-[opacity,transform]"
+              variants={fadeUp}
+              initial="hidden"
+              animate="visible"
+              custom={0}
+              className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-white/10 bg-[#111113] px-3.5 py-1.5"
             >
-              <span className="w-2 h-2 rounded-full bg-cyan-500 animate-pulse" />
-              <span className="text-[11px] uppercase tracking-[0.2em] font-bold text-gray-300">
-                Available for Projects
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+              </span>
+              <span className="font-mono text-[11px] font-medium text-zinc-300">
+                {profile.availability} · Dhaka
               </span>
             </motion.div>
 
             <motion.h1
-              variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }}
-              transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-              className="text-5xl sm:text-6xl lg:text-7xl font-black leading-[1.1] tracking-tight mb-8 will-change-[opacity,transform]"
+              variants={fadeUp}
+              initial="hidden"
+              animate="visible"
+              custom={0.08}
+              className="font-display text-4xl font-bold leading-[1.06] tracking-[-0.03em] text-zinc-50 sm:text-5xl lg:text-6xl xl:text-[4.25rem]"
             >
-              Building Modern <br />
-              <span className="text-gradient">Web Experiences</span> <br />
-              With Clean Code
+              Engineering Scalable{" "}
+              <span className="text-gradient">SaaS &amp; AI-Powered</span>{" "}
+              Systems.
             </motion.h1>
 
             <motion.p
-              variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }}
-              transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-              className="text-gray-400 text-base md:text-lg leading-7 mb-12 max-w-2xl mx-auto lg:mx-0 font-medium will-change-[opacity,transform]"
+              variants={fadeUp}
+              initial="hidden"
+              animate="visible"
+              custom={0.16}
+              className="mt-6 max-w-2xl text-base leading-relaxed text-zinc-400 sm:text-lg"
             >
-              I’m Ibtasam Taha, a passionate <span className="text-white font-bold mx-1">Full Stack Software Engineer</span>.
-              I craft responsive and modern web applications with a focus on clean UI and performance.
+              I&apos;m <strong className="font-semibold text-zinc-100">{profile.name}</strong> — a{" "}
+              {profile.role} crafting multi-tenant backends, fast Next.js interfaces, and agentic
+              AI workflows with{" "}
+              <span className="text-zinc-200">TypeScript, PostgreSQL, Drizzle ORM</span>, and{" "}
+              <span className="text-zinc-200">LangGraph</span>.
             </motion.p>
 
             <motion.div
-              variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }}
-              transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-              className="flex flex-wrap justify-center lg:justify-start gap-5 mb-16 will-change-[opacity,transform]"
+              variants={fadeUp}
+              initial="hidden"
+              animate="visible"
+              custom={0.24}
+              className="mt-8 flex flex-wrap items-center gap-3"
             >
-              <motion.a
+              <a
                 href="#projects"
-                whileHover={{ scale: 1.05, y: -2 }}
-                whileTap={{ scale: 0.98 }}
-                className="px-10 py-5 bg-white text-dark font-black rounded-2xl flex items-center gap-3 transition-all btn-shine btn-neon-glow btn-pulse-cyan shadow-2xl will-change-transform"
+                className="inline-flex items-center gap-2 rounded-xl bg-zinc-50 px-6 py-3 text-sm font-semibold text-zinc-950 transition-colors hover:bg-cyan-300"
               >
-                View Projects <HiArrowRight size={20} />
-              </motion.a>
-              <motion.a
+                View Selected Work
+                <HiArrowRight size={16} />
+              </a>
+              <a
                 href="#contact"
-                whileHover={{ scale: 1.05, y: -2 }}
-                whileTap={{ scale: 0.98 }}
-                className="px-10 py-5 glass border-white/10 text-white font-black rounded-2xl flex items-center gap-3 transition-all hover:bg-white/5 hover:border-cyan-500/30 will-change-transform"
+                className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-[#111113] px-6 py-3 text-sm font-medium text-zinc-200 transition-colors hover:border-white/25 hover:text-white"
               >
-                Contact Me
-              </motion.a>
+                Contact &amp; Hiring
+              </a>
+              <button
+                type="button"
+                onClick={copyEmail}
+                className="inline-flex items-center gap-2 rounded-xl border border-transparent px-4 py-3 font-mono text-xs text-zinc-400 transition-colors hover:border-white/10 hover:bg-white/[0.03] hover:text-cyan-300"
+              >
+                {copied ? (
+                  <>
+                    <HiOutlineCheck size={15} className="text-emerald-400" />
+                    <span className="text-emerald-400">Copied!</span>
+                  </>
+                ) : (
+                  <>
+                    <HiOutlineDuplicate size={15} />
+                    <span>{PUBLIC_LINKS.EMAIL}</span>
+                  </>
+                )}
+              </button>
             </motion.div>
 
-            {/* Stats */}
+            {/* Proof Row */}
             <motion.div
-              variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }}
-              transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-              className="grid grid-cols-3 gap-8 max-w-md mx-auto lg:mx-0 pt-12 border-t border-white/5 will-change-[opacity,transform]"
+              variants={fadeUp}
+              initial="hidden"
+              animate="visible"
+              custom={0.32}
+              className="mt-12 grid max-w-md grid-cols-3 gap-6 border-t border-white/8 pt-7"
             >
-              {[
-                { val: "6+", label: "Projects" },
-                { val: "Clean", label: "Architecture" },
-                { val: "Scalable", label: "Systems" }
-              ].map((stat, i) => (
-                <div key={i} className="flex flex-col gap-1">
-                  <span className="text-2xl md:text-3xl font-black text-white tracking-tighter">{stat.val}</span>
-                  <span className="text-[10px] uppercase tracking-widest text-gray-500 font-bold">{stat.label}</span>
+              {profile.heroStats.map((stat) => (
+                <div key={stat.label}>
+                  <div className="font-display text-2xl font-bold tracking-tight text-white">
+                    {stat.value}
+                  </div>
+                  <div className="mt-0.5 font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-500">
+                    {stat.label}
+                  </div>
                 </div>
               ))}
             </motion.div>
-          </motion.div>
+          </div>
 
-          {/* Right Content - Profile Image Area */}
+          {/* Right Editorial Portrait Card */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
+            initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
-            className="relative flex justify-center items-center order-2 will-change-transform"
+            transition={{ duration: 0.55, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
+            className="mx-auto w-full max-w-[380px] lg:col-span-5 lg:ml-auto lg:mr-0"
           >
-            {/* Background Glows */}
-            <div className="absolute w-[80%] h-[80%] bg-gradient-to-tr from-cyan-500/20 to-purple-500/20 rounded-full blur-[100px] animate-pulse" />
+            <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#111113] p-2.5 shadow-2xl shadow-black/50">
+              <div className="relative aspect-[4/5] w-full overflow-hidden rounded-xl bg-zinc-900">
+                {!imageError ? (
+                  <Image
+                    src="/images/profile.jpg"
+                    alt={profile.name}
+                    fill
+                    priority
+                    sizes="(max-width: 1024px) 380px, 420px"
+                    className="object-cover object-top"
+                    onError={() => setImageError(true)}
+                  />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center bg-zinc-900">
+                    <span className="font-display text-7xl font-bold text-zinc-700">IT</span>
+                  </div>
+                )}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#111113] via-[#111113]/40 to-transparent"
+                />
+              </div>
 
-            {/* Floating Elements */}
-            <motion.div
-              animate={{ y: [0, -20, 0] }}
-              transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-              className="absolute -top-10 -right-5 p-5 glass rounded-3xl text-cyan-400 z-20 hidden md:block will-change-transform"
-            >
-              <HiOutlineCode size={40} />
-            </motion.div>
-            <motion.div
-              animate={{ y: [0, 20, 0] }}
-              transition={{ duration: 6, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-              className="absolute -bottom-10 -left-5 p-5 glass rounded-3xl text-purple-400 z-20 hidden md:block will-change-transform"
-            >
-              <FiLayout size={40} />
-            </motion.div>
-
-            {/* Profile Frame */}
-            <div className="relative group">
-              <div className="absolute -inset-1 bg-gradient-to-r from-cyan-500 to-purple-600 rounded-[60px] blur opacity-25 group-hover:opacity-50 transition duration-1000 group-hover:duration-200"></div>
-              <div className="relative w-[300px] h-[340px] md:w-[420px] md:h-[480px] glass p-4 rounded-[60px] overflow-hidden">
-                <div className="relative w-full h-full rounded-[45px] overflow-hidden bg-slate-900/50 flex items-center justify-center border border-white/5">
-                  {!imageError ? (
-                    <Image
-                      src="/images/profile.jpg"
-                      alt="Ibtasam Taha"
-                      fill
-                      sizes="(max-width: 768px) 300px, 420px"
-                      className="object-cover transition-transform duration-1000 group-hover:scale-110"
-                      onError={() => setImageError(true)}
-                      priority
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-slate-800 to-slate-900">
-                      <span className="text-9xl font-black text-white/10 tracking-widest">IT</span>
-                    </div>
-                  )}
-                  {/* Decorative Elements */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-dark/80 via-transparent to-transparent opacity-60" />
-                  <div className="absolute bottom-10 left-0 w-full h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />
+              {/* Clean bottom meta bar */}
+              <div className="mt-2.5 flex items-center justify-between rounded-xl border border-white/6 bg-[#18181b]/70 px-3.5 py-2.5">
+                <div className="min-w-0">
+                  <div className="truncate font-mono text-[11px] text-zinc-200">
+                    ibtasam.ts
+                  </div>
+                  <div className="truncate text-[11px] text-zinc-500">
+                    Next.js · NestJS · Drizzle · AI
+                  </div>
                 </div>
+                <a
+                  href={PUBLIC_LINKS.GITHUB}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1.5 font-mono text-[11px] text-zinc-300 transition-colors hover:border-cyan-400/40 hover:text-cyan-300"
+                >
+                  <FaGithub size={13} />
+                  @ibtasamtaha
+                </a>
               </div>
             </div>
           </motion.div>
         </div>
       </Container>
-
-      {/* Scroll Indicator */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 2, duration: 1 }}
-        className="absolute bottom-12 left-1/2 -translate-x-1/2 hidden lg:flex flex-col items-center gap-4 will-change-opacity"
-      >
-        <span className="text-gray-500 text-[10px] uppercase tracking-[0.3em] font-bold">Scroll to explore</span>
-        <div className="w-[1px] h-20 bg-gradient-to-b from-cyan-500 via-purple-500 to-transparent" />
-      </motion.div>
     </section>
   );
-});
-
-Hero.displayName = "Hero";
-export default Hero;
-
+}
