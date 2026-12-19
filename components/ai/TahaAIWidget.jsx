@@ -1,232 +1,451 @@
 "use client";
 
-import { useState, useRef, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { HiOutlineSparkles, HiX, HiOutlinePaperAirplane, HiOutlineChatAlt2 } from 'react-icons/hi';
-import ChatMessage from './ChatMessage';
-import QuickActions from './QuickActions';
-import { PUBLIC_LINKS } from '@/lib/constants';
+import { useState, useRef, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  HiOutlineSparkles,
+  HiX,
+  HiOutlinePaperAirplane,
+  HiOutlineRefresh,
+  HiOutlineArrowsExpand,
+  HiOutlineStop,
+} from "react-icons/hi";
+import ChatMessage from "./ChatMessage";
+import QuickActions from "./QuickActions";
+import { PUBLIC_LINKS } from "@/lib/constants";
+
+const STORAGE_KEY = "taha-ai-history-v4";
+
+const INITIAL_MESSAGE = {
+  role: "model",
+  content:
+    "Hi! I'm **Taha AI** 👋\nAsk about Ibtasam's **tech stack**, **shipped projects**, or paste a **job description** to check hiring fit — in **English** or **বাংলা / Banglish**.",
+};
 
 export default function TahaAIWidget() {
+  const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
-  const [messages, setMessages] = useState([
-    {
-      role: 'model',
-      content: "Hi! I'm Taha AI 👋\nI am the intelligent assistant for Ibtasam, a Full Stack Software Engineer specializing in Enterprise architecture and AI integration. I can help you explore Ibtasam's backend systems, AI applications, project case studies, and enterprise software capabilities.",
-    }
-  ]);
+  const [isExpanded, setIsExpanded] = useState(false);
+  const [messages, setMessages] = useState([INITIAL_MESSAGE]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [agentStatus, setAgentStatus] = useState("");
+  const [statusText, setStatusText] = useState("");
   const messagesEndRef = useRef(null);
+  const inputRef = useRef(null);
+  const abortControllerRef = useRef(null);
   const isRequesting = useRef(false);
 
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  };
+  // Restore session conversation on mount (client-only, zero hydration mismatch)
+  useEffect(() => {
+    try {
+      const saved = sessionStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setMessages(parsed);
+        }
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+  }, []);
+
+  // Save conversation updates (skip in-progress streaming marker)
+  useEffect(() => {
+    if (isLoading) return;
+    try {
+      const clean = messages.slice(-20).map((m) => ({
+        role: m.role,
+        content: m.content,
+        ...(m.projectCard ? { projectCard: m.projectCard } : {}),
+        ...(m.contactCta ? { contactCta: m.contactCta } : {}),
+      }));
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(clean));
+    } catch {
+      // Ignore quota errors
+    }
+  }, [messages, isLoading]);
+
+  useEffect(() => {
+    const onOpenEvent = () => setIsOpen(true);
+    const onKeyDown = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "j") {
+        e.preventDefault();
+        setIsOpen((prev) => !prev);
+      } else if (e.key === "Escape") {
+        setIsOpen(false);
+      }
+    };
+    window.addEventListener("open-taha-ai", onOpenEvent);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("open-taha-ai", onOpenEvent);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, []);
 
   useEffect(() => {
     if (isOpen) {
-      scrollToBottom();
+      messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+      if (!isLoading) {
+        setTimeout(() => inputRef.current?.focus(), 60);
+      }
     }
-  }, [messages, isOpen, isLoading]);
+  }, [messages, isOpen, isLoading, statusText]);
 
   const handleAction = (action) => {
-    if (action.type === 'navigate') {
+    if (!action?.type) return;
+
+    if (action.type === "navigate") {
       const el = document.getElementById(action.target);
-      if (el) el.scrollIntoView({ behavior: 'smooth' });
-    } else if (action.type === 'open_resume') {
-      window.open(PUBLIC_LINKS.RESUME, '_blank', 'noopener,noreferrer');
-    } else if (action.type === 'open_github') {
-      window.open(PUBLIC_LINKS.GITHUB, '_blank', 'noopener,noreferrer');
-    } else if (action.type === 'text') {
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth" });
+      } else {
+        router.push(`/#${action.target}`);
+      }
+    } else if (action.type === "open_route" && action.path) {
+      router.push(action.path);
+    } else if (action.type === "open_github") {
+      window.open(PUBLIC_LINKS.GITHUB, "_blank", "noopener,noreferrer");
+    } else if (action.type === "text") {
       handleSendMessage(action.text);
-    } else if (action.type === 'show_project') {
-      setMessages(prev => {
-        const lastMsg = prev[prev.length - 1];
-        if (lastMsg && lastMsg.role === 'model') {
-          return [
-            ...prev.slice(0, -1),
-            { ...lastMsg, projectCard: action.project }
-          ];
+    } else if (action.type === "show_project") {
+      setMessages((prev) => {
+        const last = prev[prev.length - 1];
+        if (last && last.role === "model") {
+          return [...prev.slice(0, -1), { ...last, projectCard: action.project }];
         }
         return prev;
       });
-    } else if (action.type === 'prepare_contact') {
-      const el = document.getElementById('contact');
-      if (el) el.scrollIntoView({ behavior: 'smooth' });
-      window.dispatchEvent(new CustomEvent('prefill-contact', { detail: action.data }));
-    } else if (action.type === 'show_contact_cta') {
-      setMessages(prev => {
-        const lastMsg = prev[prev.length - 1];
-        if (lastMsg && lastMsg.role === 'model') {
-          return [
-            ...prev.slice(0, -1),
-            { ...lastMsg, contactCta: true }
-          ];
+    } else if (action.type === "prepare_contact") {
+      const el = document.getElementById("contact");
+      if (el) el.scrollIntoView({ behavior: "smooth" });
+      else router.push("/#contact");
+      setTimeout(() => {
+        window.dispatchEvent(new CustomEvent("prefill-contact", { detail: action.data }));
+      }, 150);
+    } else if (action.type === "show_contact_cta") {
+      setMessages((prev) => {
+        const last = prev[prev.length - 1];
+        if (last && last.role === "model") {
+          return [...prev.slice(0, -1), { ...last, contactCta: true }];
         }
         return prev;
       });
+    }
+  };
+
+  const handleStop = () => {
+    abortControllerRef.current?.abort();
+    abortControllerRef.current = null;
+    setIsLoading(false);
+    setStatusText("");
+    isRequesting.current = false;
+    setMessages((prev) =>
+      prev.map((m, idx) =>
+        idx === prev.length - 1 && m.isStreaming ? { ...m, isStreaming: false } : m
+      )
+    );
+  };
+
+  const handleReset = () => {
+    handleStop();
+    setMessages([INITIAL_MESSAGE]);
+    try {
+      sessionStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // Ignore
     }
   };
 
   const handleSendMessage = async (customText = null) => {
-    const textToSend = customText || input;
-    if (!textToSend.trim() || isLoading || isRequesting.current) return;
+    const textToSend = (customText ?? input).trim();
+    if (!textToSend || isLoading || isRequesting.current) return;
 
     isRequesting.current = true;
     setInput("");
 
-    const newUserMessage = { role: 'user', content: textToSend };
-    const newHistory = [...messages, newUserMessage];
-    setMessages(newHistory);
+    const historySnapshot = messages.slice(-10).map((m) => ({
+      role: m.role,
+      content: m.content,
+    }));
+
+    setMessages((prev) => [
+      ...prev,
+      { role: "user", content: textToSend },
+      { role: "model", content: "", isStreaming: true },
+    ]);
     setIsLoading(true);
-    setAgentStatus("Thinking...");
+    setStatusText("Thinking...");
+
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
 
     try {
-      const res = await fetch('/api/ai/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: textToSend, history: messages })
+      const res = await fetch("/api/ai/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: textToSend,
+          history: historySnapshot,
+          stream: true,
+        }),
+        signal: controller.signal,
       });
 
-      const data = await res.json();
+      const contentType = res.headers.get("content-type") || "";
 
       if (!res.ok) {
-        throw new Error(data.message || "Failed to fetch response");
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.message || "Failed to connect to Taha AI.");
       }
 
-      setMessages(prev => [...prev, { role: 'model', content: data.message }]);
-
-      if (data.actions && data.actions.length > 0) {
-        data.actions.forEach(action => handleAction(action));
+      // JSON fallback if upstream returned JSON instead of SSE
+      if (contentType.includes("application/json")) {
+        const data = await res.json();
+        setMessages((prev) => [
+          ...prev.slice(0, -1),
+          { role: "model", content: data.message || "", isStreaming: false },
+        ]);
+        if (data.actions?.length > 0) data.actions.forEach(handleAction);
+        return;
       }
 
+      const reader = res.body?.getReader();
+      if (!reader) throw new Error("Streaming unavailable.");
+
+      const decoder = new TextDecoder();
+      let buffer = "";
+      let pendingActions = [];
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        buffer += decoder.decode(value, { stream: true });
+        const events = buffer.split("\n\n");
+        buffer = events.pop() || "";
+
+        for (const rawEvent of events) {
+          const dataLine = rawEvent
+            .split("\n")
+            .find((l) => l.trim().startsWith("data:"));
+          if (!dataLine) continue;
+
+          let evt;
+          try {
+            evt = JSON.parse(dataLine.trim().slice(5).trim());
+          } catch {
+            continue;
+          }
+
+          if (evt.type === "status") {
+            setStatusText(evt.text || "Working...");
+          } else if (evt.type === "reset") {
+            setMessages((prev) => {
+              const last = prev[prev.length - 1];
+              if (!last || last.role !== "model") return prev;
+              return [...prev.slice(0, -1), { ...last, content: "", isStreaming: true }];
+            });
+          } else if (evt.type === "delta" && evt.content) {
+            setStatusText("");
+            setMessages((prev) => {
+              const last = prev[prev.length - 1];
+              if (!last || last.role !== "model") return prev;
+              return [
+                ...prev.slice(0, -1),
+                { ...last, content: last.content + evt.content, isStreaming: true },
+              ];
+            });
+          } else if (evt.type === "actions" && Array.isArray(evt.actions)) {
+            pendingActions = evt.actions;
+          } else if (evt.type === "error") {
+            throw new Error(evt.message || "Stream interrupted.");
+          } else if (evt.type === "done") {
+            if (Array.isArray(evt.actions) && evt.actions.length > 0) {
+              pendingActions = evt.actions;
+            }
+          }
+        }
+      }
+
+      setMessages((prev) =>
+        prev.map((m, idx) =>
+          idx === prev.length - 1 && m.role === "model"
+            ? { ...m, isStreaming: false }
+            : m
+        )
+      );
+
+      if (pendingActions.length > 0) {
+        pendingActions.forEach(handleAction);
+      }
     } catch (err) {
-      setMessages(prev => [...prev, {
-        role: 'model',
-        content: err.message || "I'm having trouble connecting right now. Please try again later.",
-        contactCta: true
-      }]);
+      if (err?.name === "AbortError") return;
+      setMessages((prev) => [
+        ...prev.slice(0, -1),
+        {
+          role: "model",
+          content:
+            err.message ||
+            "Unable to connect right now. Please contact Ibtasam via Email or LinkedIn.",
+          contactCta: true,
+          isStreaming: false,
+        },
+      ]);
     } finally {
+      abortControllerRef.current = null;
       setIsLoading(false);
-      setAgentStatus("");
+      setStatusText("");
       isRequesting.current = false;
     }
   };
 
   return (
     <>
-      {/* Floating Trigger Button */}
       <AnimatePresence>
         {!isOpen && (
           <motion.button
-            initial={{ scale: 0, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            exit={{ scale: 0, opacity: 0 }}
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
+            type="button"
+            initial={{ opacity: 0, scale: 0.9, y: 10 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.9, y: 10 }}
             onClick={() => setIsOpen(true)}
-            className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-5 py-3 rounded-full bg-cyan-950/90 border border-cyan-500/50 text-cyan-400 font-bold shadow-[0_0_25px_rgba(6,182,212,0.4)] backdrop-blur-md hover:bg-cyan-900/90 transition-all"
-            aria-label="AI Agent Online"
+            aria-label="Open Taha AI Assistant"
+            className="fixed bottom-5 right-5 z-[160] flex items-center gap-2 rounded-full border border-white/12 bg-[#111113]/95 px-4 py-2.5 text-xs font-medium text-zinc-100 shadow-2xl shadow-black/60 backdrop-blur-xl transition-colors hover:border-cyan-400/50 hover:text-cyan-300"
           >
-            <span className="relative flex h-2.5 w-2.5">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
             </span>
-            <HiOutlineSparkles size={18} />
-            <span className="hidden sm:inline">AI Agent Online</span>
+            <HiOutlineSparkles size={15} className="text-cyan-400" />
+            <span className="hidden sm:inline">Ask Taha AI</span>
+            <kbd className="hidden rounded bg-white/[0.06] px-1.5 py-0.5 font-mono text-[10px] text-zinc-400 sm:inline">
+              ⌘J
+            </kbd>
           </motion.button>
         )}
       </AnimatePresence>
 
-      {/* Chat Window */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            initial={{ opacity: 0, y: 20, scale: 0.95 }}
+            initial={{ opacity: 0, y: 16, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 20, scale: 0.95 }}
-            transition={{ type: "spring", damping: 25, stiffness: 300 }}
+            exit={{ opacity: 0, y: 16, scale: 0.97 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
             onWheel={(e) => e.stopPropagation()}
-            className="fixed bottom-4 right-4 sm:bottom-8 sm:right-8 z-[100] w-[calc(100vw-32px)] sm:w-[400px] h-[580px] max-h-[calc(100vh-80px)] rounded-3xl border border-cyan-900/40 shadow-[0_20px_50px_rgba(0,0,0,0.9)] flex flex-col overflow-hidden bg-[#080d1a]/98 backdrop-blur-2xl [touch-action:pan-y]"
+            role="dialog"
+            aria-label="Taha AI Assistant"
+            className={`fixed bottom-4 right-4 z-[170] flex flex-col overflow-hidden rounded-2xl border border-white/12 bg-[#111113] shadow-2xl shadow-black/70 transition-[width,height] duration-200 ${
+              isExpanded
+                ? "h-[82vh] w-[calc(100vw-2rem)] max-w-[680px]"
+                : "h-[560px] max-h-[82vh] w-[calc(100vw-2rem)] max-w-[400px]"
+            }`}
           >
             {/* Header */}
-            <div className="p-4 border-b border-cyan-900/30 flex items-center justify-between bg-[#0d1527]/90 backdrop-blur-md shrink-0">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-cyan-500/20 border border-cyan-500/30 flex items-center justify-center">
-                  <HiOutlineChatAlt2 className="text-cyan-400" size={20} />
+            <div className="flex items-center justify-between border-b border-white/8 bg-[#0c0c0f] px-4 py-3">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-cyan-400/25 bg-cyan-400/10 text-cyan-400">
+                  <HiOutlineSparkles size={16} />
                 </div>
                 <div>
-                  <h3 className="text-white font-black text-sm tracking-wide">Taha AI</h3>
-                  <p className="text-[10px] text-cyan-400 uppercase tracking-widest font-bold">AI Software Assistant</p>
+                  <div className="font-display text-sm font-bold text-white">Taha AI</div>
+                  <div className="flex items-center gap-1.5 font-mono text-[10px] text-zinc-500">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                    Agentic · Streaming · EN / বাংলা
+                  </div>
                 </div>
               </div>
-              <button
-                onClick={() => setIsOpen(false)}
-                className="w-8 h-8 rounded-full flex items-center justify-center text-gray-400 hover:text-white hover:bg-white/10 transition-all"
-                aria-label="Close chat"
-              >
-                <HiX size={20} />
-              </button>
+
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={handleReset}
+                  aria-label="Reset conversation"
+                  title="New chat"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-white/[0.06] hover:text-cyan-300"
+                >
+                  <HiOutlineRefresh size={15} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsExpanded((v) => !v)}
+                  aria-label={isExpanded ? "Collapse chat" : "Expand chat"}
+                  title={isExpanded ? "Compact view" : "Expand view"}
+                  className="hidden h-8 w-8 items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-white/[0.06] hover:text-cyan-300 sm:flex"
+                >
+                  <HiOutlineArrowsExpand size={15} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsOpen(false)}
+                  aria-label="Close chat"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-white/[0.06] hover:text-white"
+                >
+                  <HiX size={18} />
+                </button>
+              </div>
             </div>
 
-            {/* Messages Area */}
-            <div
-              onWheel={(e) => e.stopPropagation()}
-              className="flex-1 relative overflow-y-auto p-4 custom-scrollbar flex flex-col bg-[#080d1a] overscroll-contain [touch-action:pan-y]"
-            >
-              {messages.map((msg, i) => (
-                <ChatMessage key={i} message={msg} />
-              ))}
+            {/* Messages */}
+            <div className="custom-scrollbar flex-1 overflow-y-auto p-4">
+              {messages.map((msg, idx) => {
+                // Skip rendering empty placeholder bubble while tool status shows instead
+                if (msg.isStreaming && !msg.content && statusText) return null;
+                return <ChatMessage key={idx} message={msg} />;
+              })}
 
-              {isLoading && (
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  className="flex items-center gap-2 mb-4 text-cyan-400 text-xs font-bold uppercase tracking-wider"
-                >
-                  <span className="flex gap-1">
-                    <span className="w-1.5 h-1.5 bg-cyan-500 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-                    <span className="w-1.5 h-1.5 bg-cyan-500 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
-                    <span className="w-1.5 h-1.5 bg-cyan-500 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
-                  </span>
-                  {agentStatus}
-                </motion.div>
-              )}
+              {messages.length === 1 && <QuickActions onAction={handleAction} />}
 
-              {/* Quick Actions (only show if last message is from model and not loading) */}
-              {!isLoading && messages[messages.length - 1].role === 'model' && (
-                <QuickActions onAction={handleAction} />
+              {isLoading && statusText && (
+                <div className="mb-3 flex w-fit items-center gap-2 rounded-xl border border-cyan-400/20 bg-cyan-400/[0.06] px-3 py-2 font-mono text-[11px] text-cyan-300">
+                  <span className="h-1.5 w-1.5 animate-ping rounded-full bg-cyan-400" />
+                  <span>{statusText}</span>
+                </div>
               )}
 
               <div ref={messagesEndRef} />
             </div>
 
-            {/* Input Area */}
-            <div className="p-4 border-t border-cyan-900/30 bg-[#0d1527]/90 backdrop-blur-md shrink-0">
-              <form
-                onSubmit={(e) => { e.preventDefault(); handleSendMessage(); }}
-                className="flex items-center gap-2 relative"
-              >
-                <input
-                  type="text"
-                  value={input}
-                  onChange={(e) => setInput(e.target.value)}
-                  placeholder="Ask about my projects, skills, or experience..."
-                  className="w-full bg-[#131d33] border border-cyan-900/40 rounded-2xl pl-4 pr-12 py-3 text-sm text-white focus:outline-none focus:border-cyan-500/70 transition-all font-medium placeholder:text-gray-400"
-                  disabled={isLoading}
-                />
+            {/* Input */}
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleSendMessage();
+              }}
+              className="flex items-center gap-2 border-t border-white/8 bg-[#0c0c0f] p-3"
+            >
+              <input
+                ref={inputRef}
+                type="text"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                placeholder="Ask stack, projects, or paste a JD..."
+                className="flex-1 rounded-xl border border-white/10 bg-[#18181b] px-3.5 py-2.5 text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-cyan-400/50 focus:outline-none"
+              />
+              {isLoading ? (
+                <button
+                  type="button"
+                  onClick={handleStop}
+                  aria-label="Stop generating"
+                  title="Stop"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-rose-500/40 bg-rose-500/15 text-rose-300 transition-colors hover:bg-rose-500/25"
+                >
+                  <HiOutlineStop size={16} />
+                </button>
+              ) : (
                 <button
                   type="submit"
-                  disabled={!input.trim() || isLoading}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center rounded-xl bg-cyan-500 text-dark disabled:opacity-50 disabled:cursor-not-allowed hover:bg-cyan-400 transition-colors"
+                  disabled={!input.trim()}
                   aria-label="Send message"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-cyan-400 text-zinc-950 transition-colors hover:bg-cyan-300 disabled:cursor-not-allowed disabled:opacity-40"
                 >
-                  <HiOutlinePaperAirplane className="rotate-90" size={16} />
+                  <HiOutlinePaperAirplane size={16} className="rotate-90" />
                 </button>
-              </form>
-            </div>
+              )}
+            </form>
           </motion.div>
         )}
       </AnimatePresence>
