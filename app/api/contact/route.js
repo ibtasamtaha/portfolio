@@ -75,6 +75,9 @@ export async function POST(request) {
           },
           { status: 200 }
         );
+      } else {
+        const errBody = await resendRes.text().catch(() => "");
+        console.warn(`Resend send failed (HTTP ${resendRes.status}):`, errBody.slice(0, 200));
       }
     }
 
@@ -102,6 +105,8 @@ export async function POST(request) {
           },
           { status: 200 }
         );
+      } else {
+        console.warn(`Web3Forms send failed (HTTP ${w3fRes.status}):`, w3fData?.message || "unknown error");
       }
     }
 
